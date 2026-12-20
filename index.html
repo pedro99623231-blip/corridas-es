@@ -441,6 +441,13 @@ function textoPrazo(c){
   return `<span class="valor">${esc(c.prazo)}</span>`;
 }
 
+// prova sem link cadastrado: abre uma busca na internet pela página de inscrição
+function buscaInscricao(c){
+  const ano = (c.data || "").slice(0, 4);
+  const q = `${c.nome} ${c.cidade || ""} ES ${ano} inscrição`.replace(/\s+/g, " ").trim();
+  return "https://www.google.com/search?q=" + encodeURIComponent(q);
+}
+
 function cartao(c){
   const d = parseISO(c.data);
   const dia = d ? d.getDate() : "—";
@@ -466,12 +473,12 @@ function cartao(c){
     ? (c.link
       // encerrada ou esgotada: ainda abre a página, para conferir lote extra, lista de espera ou resultado
       ? `<a class="btn btn-secundario btn-encerrada" href="${esc(c.link)}" target="_blank" rel="noopener">${c.esgotada ? "Esgotado · ver página" : "Encerradas · ver página"}</a>`
-      : `<span class="btn btn-secundario" aria-disabled="true">${c.esgotada ? "Esgotado" : "Inscrições encerradas"}</span>`)
+      : `<a class="btn btn-secundario btn-encerrada" href="${buscaInscricao(c)}" target="_blank" rel="noopener">${c.esgotada ? "Esgotado · procurar página" : "Encerradas · procurar página"}</a>`)
     : c.link
     ? (linkInformativo(c.link)
       ? `<a class="btn btn-secundario" href="${esc(c.link)}" target="_blank" rel="noopener">Ver informações</a>`
       : `<a class="btn btn-primario" href="${esc(c.link)}" target="_blank" rel="noopener">Inscrever-se</a>`)
-    : `<span class="btn btn-secundario" aria-disabled="true">Inscrição ainda sem link</span>`;
+    : `<a class="btn btn-secundario btn-encerrada" href="${buscaInscricao(c)}" target="_blank" rel="noopener">Sem link · procurar inscrição</a>`;
   const gcalUrl = c.data ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(c.nome)}&dates=${c.data.replaceAll("-","")}/${diaSeguinte(c.data)}&details=${encodeURIComponent("Corrida em " + (c.cidade||"ES") + (c.link ? " · Inscrição: " + c.link : "") + " · " + linkProva(c))}&location=${encodeURIComponent((c.cidade||"") + ", ES")}` : "";
   const gcal = c.data ? `<details class="cal"><summary class="btn btn-secundario">+ Calendário</summary><div class="cal-opcoes"><a class="btn btn-secundario" target="_blank" rel="noopener" href="${gcalUrl}">Google Agenda</a><button class="btn btn-secundario" type="button" data-ics="${esc(slug(c))}">iPhone / Outlook</button></div></details>` : "";
   const compartilhar = `<button class="btn btn-secundario" type="button" data-compartilhar="${esc(c.nome)}|${esc(c.data_txt)}|${esc(c.cidade)}|${esc(c.valor)}|${esc(c.prazo)}|${esc(c.link)}|${esc(slug(c))}">Compartilhar</button>`;
