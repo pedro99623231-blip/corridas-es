@@ -155,6 +155,53 @@ details.cal > summary::-webkit-details-marker{display:none}
 .ferramenta p{color:var(--muted); font-size:13px; margin:8px 0 0}
 @media (max-width:560px){ .ferramentas{grid-template-columns:1fr} }
 @media (min-width:640px){ .fatos{grid-template-columns:repeat(4,1fr)} }
+/* ===== Computador: largura total, filtros na lateral e provas em grade ===== */
+.filtros-titulo{display:none}
+@media (min-width:1100px){
+  .wrap{max-width:1720px; padding:0 40px 56px; display:grid; grid-template-columns:300px minmax(0,1fr);
+    column-gap:32px; align-items:start;
+    grid-template-areas:"topo topo" "lado novidades" "lado alertas" "lado mapalinha" "lado mapa" "lado dica" "lado lista" "ferr ferr" "rodape rodape"}
+  header{grid-area:topo; padding:40px 0 24px; border-bottom:1px solid var(--line); margin-bottom:24px;
+    display:grid; grid-template-columns:auto 1fr; column-gap:48px; align-items:end}
+  header .marca{grid-row:1 / span 2}
+  .logo{width:76px; height:76px; border-radius:22px}
+  h1{font-size:56px}
+  .sub{margin:0; max-width:70ch}
+  .meta{margin:12px 0 0}
+  .novidades{grid-area:novidades; margin:0 0 16px}
+  .alertas{grid-area:alertas; margin:0 0 16px}
+  .mapa-linha{grid-area:mapalinha; margin:0}
+  #mapa{grid-area:mapa; height:480px}
+  .mapa-dica{grid-area:dica}
+  #lista{grid-area:lista; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:stretch}
+  #lista > .mes, #lista > .vazio, #lista > .erro, #lista > .aviso-novas{grid-column:1 / -1}
+  #lista > .mes{margin:20px 0 0}
+  #lista > .mes:first-child, #lista > .aviso-novas + .mes{margin-top:8px}
+  .card{margin:0; display:flex; flex-direction:column; transition:border-color .15s ease, transform .15s ease}
+  .card:hover{border-color:#34496a; transform:translateY(-2px)}
+  .card .acoes{margin-top:auto; padding-top:16px}
+  .fatos{grid-template-columns:1fr 1fr}
+  #btn-mapa{width:auto; padding:0 22px}
+  .controles{grid-area:lado; grid-row:2 / span 6; position:sticky; top:20px; margin:0; padding:18px;
+    border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface); box-shadow:var(--shadow);
+    max-height:calc(100vh - 40px); overflow-y:auto; backdrop-filter:none}
+  .filtros-titulo{display:block; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); font-weight:700; margin:16px 0 4px}
+  .busca{background:var(--surface2)}
+  .chips{flex-wrap:wrap; overflow:visible}
+  .selects{grid-template-columns:1fr; gap:8px}
+  .selects select{background:var(--surface2)}
+  .ferramentas{grid-area:ferr; grid-template-columns:repeat(3,1fr); gap:16px; margin:40px 0 0}
+  footer{grid-area:rodape}
+  footer p{max-width:90ch}
+  .card .btn{min-height:40px; padding:0 14px; font-size:14px}
+  .card .acoes{gap:8px}
+  .btn, .chip, .fav-btn{cursor:pointer}
+  .btn-secundario:hover, .chip:hover{border-color:#34496a; color:var(--text)}
+  .btn-primario:hover{filter:brightness(1.08)}
+}
+@media (min-width:1560px){
+  #lista{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important; scroll-behavior:auto!important} }
 </style>
 </head>
@@ -200,8 +247,11 @@ details.cal > summary::-webkit-details-marker{display:none}
       <button id="btn-filtros" type="button" aria-expanded="false">Filtros</button>
     </div>
     <div class="filtros-extra" id="filtros-extra">
+    <div class="filtros-titulo">Tipo de prova</div>
     <div class="chips" id="chips-tipo" role="group" aria-label="Filtrar por tipo"></div>
+    <div class="filtros-titulo">Mês</div>
     <div class="chips" id="chips-mes" role="group" aria-label="Filtrar por mês"></div>
+    <div class="filtros-titulo">Mais filtros</div>
     <div class="selects">
       <select id="filtro-distancia" aria-label="Filtrar por distância">
         <option value="">Todas as distâncias</option>
@@ -989,7 +1039,7 @@ function rolarParaLista(){
   requestAnimationFrame(() => {
     const lista = document.getElementById("lista");
     const fixa = document.querySelector(".controles");
-    const alturaFixa = fixa && getComputedStyle(fixa).position === "sticky" ? fixa.offsetHeight : 0;
+    const alturaFixa = fixa && !matchMedia("(min-width:1100px)").matches ? fixa.offsetHeight : 0;
     const topo = lista.getBoundingClientRect().top + window.scrollY - alturaFixa - 12;
     window.scrollTo({top: Math.max(0, topo), behavior: "smooth"});
   });
