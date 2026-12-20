@@ -21,3 +21,4 @@ Protocolo definido por Pedro em 20/12/2026. Objetivo: o Muse registra uma tarefa
 
 ## Tarefas permanentes já aprovadas pelo Pedro
 - Adicionar coordenadas em `COORDS` (index.html) para cidade nova que o Muse registrar na issue, e responder `FEITO:` com o commit.
+- Verificação de vagas (rotina agendada do Claude): quando detectar mudança em prova esgotada/reaberta, valor, prazo ou link de inscrição, o Claude atualiza o `corridas.json` direto na `main` e registra na issue #1 com `FEITO:` + lista das mudanças + hash do commit (aprovado por Pedro em 20/12/2026).
