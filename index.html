@@ -419,7 +419,9 @@ function cartao(c){
   </article>`;
 }
 
+// prova esgotada não conta como aberta nem como "fechando", mesmo com prazo em dia
 function inscricaoAberta(c){
+  if(c.esgotada) return false;
   const dPrazo = diasAte(c.prazo_iso);
   if(dPrazo !== null) return dPrazo >= 0;
   // sem prazo divulgado: aberta so com link e valor confirmados na fonte
@@ -427,6 +429,7 @@ function inscricaoAberta(c){
   return Boolean(c.aberta_sem_prazo) && (diasAte(c.data) ?? -1) > 0;
 }
 function fechandoEm7(c){
+  if(c.esgotada) return false;
   const d = diasAte(c.prazo_iso);
   return d !== null && d >= 0 && d <= 7;
 }
@@ -814,7 +817,7 @@ async function iniciar(){
     `Atualizado ${atualizado}.`;
 
   const urgentes = DADOS.corridas
-    .filter(c => { const d = diasAte(c.prazo_iso); return d !== null && d >= 0 && d <= 7; })
+    .filter(fechandoEm7)
     .sort((a,b) => a.prazo_iso.localeCompare(b.prazo_iso));
   if(urgentes.length){
     document.getElementById("alertas").hidden = false;
