@@ -76,15 +76,6 @@ h1{font-size:clamp(34px,9vw,48px); line-height:1.02; margin:2px 0 0; letter-spac
 .busca{width:100%; min-height:46px; border-radius:var(--r-md); border:1px solid var(--line);
   background:var(--surface); color:var(--text); padding:0 16px; font-size:16px; outline:none}
 .busca:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,122,26,.25)}
-.abas{display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; background:var(--surface);
-  border:1px solid var(--line); border-radius:var(--r-md); padding:5px; margin-bottom:10px}
-.aba{min-height:42px; border:0; border-radius:10px; background:transparent; color:var(--muted);
-  font-size:14px; font-weight:700; cursor:pointer; padding:6px 4px; line-height:1.2;
-  transition:transform .12s ease, background .15s ease, color .15s ease}
-.aba:active{transform:scale(.96)}
-.aba[aria-selected="true"]{background:var(--accent); color:var(--accent-ink)}
-.aba .cont{display:block; font-size:12px; font-weight:600; opacity:.85; font-variant-numeric:tabular-nums}
-.aba:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .chips{display:flex; gap:6px; overflow-x:auto; padding:7px 2px 1px; scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto; min-height:34px; padding:5px 12px; font-size:14px; border-radius:999px; border:1px solid var(--line);
@@ -128,7 +119,6 @@ summary{cursor:pointer; color:var(--muted); font-size:14px; font-weight:600; min
 .detalhes{color:var(--muted); font-size:14px; margin:8px 0 0; overflow-wrap:anywhere}
 .vazio,.erro{text-align:center; color:var(--muted); padding:48px 16px}
 footer{color:var(--faint); font-size:13px; margin-top:36px; border-top:1px solid var(--line); padding-top:16px}
-.abas{grid-template-columns:1fr 1fr 1fr 1fr}
 .fav-btn{margin-left:auto; flex:0 0 auto; width:48px; height:48px; border-radius:14px; border:1px solid var(--line);
   background:var(--surface2); color:var(--faint); font-size:22px; cursor:pointer; line-height:1;
   transition:transform .12s ease, color .15s ease, border-color .15s ease}
@@ -162,7 +152,7 @@ details.cal > summary::-webkit-details-marker{display:none}
   background:var(--surface2); color:var(--text); padding:0 12px; font-size:16px}
 .ferramenta .resultado{margin-top:12px; font-weight:700; font-variant-numeric:tabular-nums}
 .ferramenta p{color:var(--muted); font-size:13px; margin:8px 0 0}
-@media (max-width:560px){ .ferramentas{grid-template-columns:1fr} .aba{font-size:12.5px} }
+@media (max-width:560px){ .ferramentas{grid-template-columns:1fr} }
 @media (min-width:640px){ .fatos{grid-template-columns:repeat(4,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important; scroll-behavior:auto!important} }
 </style>
@@ -204,12 +194,6 @@ details.cal > summary::-webkit-details-marker{display:none}
   </section>
 
   <div class="controles">
-    <div class="abas" role="tablist" aria-label="Visões do calendário">
-      <button class="aba" role="tab" data-aba="todas" aria-selected="true">Todas<span class="cont" id="cont-todas"></span></button>
-      <button class="aba" role="tab" data-aba="abertas" aria-selected="false">Inscrições abertas<span class="cont" id="cont-abertas"></span></button>
-      <button class="aba" role="tab" data-aba="fechando" aria-selected="false">Fechando em 7 dias<span class="cont" id="cont-fechando"></span></button>
-      <button class="aba" role="tab" data-aba="minhas" aria-selected="false">★ Minhas<span class="cont" id="cont-minhas"></span></button>
-    </div>
     <div class="busca-linha">
       <input class="busca" id="busca" type="search" placeholder="Buscar prova ou cidade…" aria-label="Buscar prova ou cidade" autocomplete="off">
       <button id="btn-filtros" type="button" aria-expanded="false">Filtros</button>
@@ -234,6 +218,7 @@ details.cal > summary::-webkit-details-marker{display:none}
         <option value="esgotadas">Esgotadas</option>
         <option value="em-breve">Ainda não abriram</option>
         <option value="previstas">Previstas (não anunciadas)</option>
+        <option value="favoritas">★ Só minhas favoritas</option>
       </select>
       <select id="ordenar" aria-label="Ordenar provas">
         <option value="data">Ordenar: data da prova</option>
@@ -300,7 +285,7 @@ details.cal > summary::-webkit-details-marker{display:none}
 <script>
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const MESES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-let DADOS = null, filtroTipo = "Todas", filtroMes = "Todos", busca = "", aba = "todas";
+let DADOS = null, filtroTipo = "Todas", filtroMes = "Todos", busca = "";
 let filtroDistancia = "", filtroCidade = "", filtroSituacao = "", ordenarPor = "data";
 let ultimasVisiveis = [], minhaPos = null, porSlug = {};
 const chaveFav = c => c.nome + "|" + c.data;
@@ -464,10 +449,8 @@ function render(){
   const q = norm(busca);
   const visiveis = DADOS.corridas.filter(c => {
     if(!futura(c)) return false;
-    if(aba === "abertas" && !inscricaoAberta(c)) return false;
-    if(aba === "fechando" && !fechandoEm7(c)) return false;
-    if(aba === "minhas" && !favoritas.has(chaveFav(c))) return false;
-    if(filtroSituacao){
+    if(filtroSituacao === "favoritas"){ if(!favoritas.has(chaveFav(c))) return false; }
+    else if(filtroSituacao){
       const s = situacaoInscricao(c);
       // "abertas" inclui as que fecham em 7 dias; as demais são exatas
       if(filtroSituacao === "abertas" ? !(s === "abertas" || s === "fechando")
@@ -500,11 +483,11 @@ function render(){
   atualizarMapa();
   salvarURL();
   if(!visiveis.length){
-    lista.innerHTML = aba === "fechando"
+    lista.innerHTML = filtroSituacao === "fechando"
       ? '<div class="vazio">Nenhuma inscrição fechando nos próximos 7 dias. Respira.</div>'
-      : aba === "minhas"
+      : filtroSituacao === "favoritas"
       ? '<div class="vazio">Nenhuma favorita ainda.<br>Toque na ☆ de uma prova para ela aparecer aqui.</div>'
-      : aba === "abertas"
+      : filtroSituacao === "abertas"
       ? '<div class="vazio">Nenhuma corrida com inscrição aberta nesses filtros.<br>Tenta limpar a busca ou escolher outro mês.</div>'
       : '<div class="vazio">Nenhuma corrida encontrada com esses filtros.<br>Tenta limpar a busca ou escolher outro mês.</div>';
     return;
@@ -570,7 +553,6 @@ function baixarICS(c){
 // filtros e abas no endereço, para o link compartilhado abrir igual
 function salvarURL(){
   const p = new URLSearchParams();
-  if(aba !== "todas") p.set("aba", aba);
   if(busca) p.set("q", busca);
   if(filtroTipo !== "Todas") p.set("tipo", filtroTipo);
   if(filtroMes !== "Todos") p.set("mes", filtroMes);
@@ -583,13 +565,15 @@ function salvarURL(){
 }
 function lerURL(){
   const p = new URLSearchParams(location.search);
-  aba = ["todas","abertas","fechando","minhas"].includes(p.get("aba")) ? p.get("aba") : "todas";
   busca = p.get("q") || "";
   filtroTipo = p.get("tipo") || "Todas";
   filtroMes = p.get("mes") || "Todos";
   filtroDistancia = ["curta","media","longa","ultra"].includes(p.get("dist")) ? p.get("dist") : "";
   filtroCidade = p.get("cidade") || "";
-  filtroSituacao = ["abertas","fechando","encerradas","esgotadas","em-breve","previstas"].includes(p.get("situacao")) ? p.get("situacao") : "";
+  filtroSituacao = ["abertas","fechando","encerradas","esgotadas","em-breve","previstas","favoritas"].includes(p.get("situacao")) ? p.get("situacao") : "";
+  // links antigos com ?aba= continuam funcionando
+  const abaAntiga = {abertas: "abertas", fechando: "fechando", minhas: "favoritas"}[p.get("aba")];
+  if(!filtroSituacao && abaAntiga) filtroSituacao = abaAntiga;
   ordenarPor = ["prazo","valor"].includes(p.get("ordem")) ? p.get("ordem") : "data";
 }
 function garantirOpcaoCidade(cidade){
@@ -706,7 +690,7 @@ async function alternarMapa(){
   atualizarMapa();
   setTimeout(() => mapa.invalidateSize(), 60);
 }
-// o mapa mostra só as provas da lista (mesmos filtros e aba)
+// o mapa mostra só as provas da lista (mesmos filtros)
 function atualizarMapa(){
   if(!mapa || !mapaAberto) return;
   camada.clearLayers();
@@ -763,8 +747,8 @@ async function carregarClima(){
 
 function atualizarContadores(){
   if(!DADOS) return;
-  document.getElementById("cont-minhas").textContent =
-    favoritas.size + (favoritas.size === 1 ? " prova" : " provas");
+  const op = document.querySelector('#filtro-situacao option[value="favoritas"]');
+  if(op) op.textContent = `★ Só minhas favoritas (${favoritas.size})`;
 }
 
 function montarPlano(){
@@ -851,17 +835,6 @@ async function iniciar(){
      ...meses.map(c => ({valor:`${c.ano}-${c.mes}`, rotulo:`${MESES_CURTO[c.mes-1]}/${String(c.ano).slice(2)}`}))],
     filtroMes, v => filtroMes = v);
 
-  document.getElementById("cont-todas").textContent = futuras.length + " provas";
-  const nAbertas = DADOS.corridas.filter(inscricaoAberta).length;
-  document.getElementById("cont-abertas").textContent = nAbertas + (nAbertas === 1 ? " prova" : " provas");
-  const nFechando = DADOS.corridas.filter(fechandoEm7).length;
-  document.getElementById("cont-fechando").textContent = nFechando + (nFechando === 1 ? " prova" : " provas");
-  document.querySelectorAll(".aba").forEach(x => x.setAttribute("aria-selected", x.dataset.aba === aba));
-  document.querySelectorAll(".aba").forEach(b => b.addEventListener("click", () => {
-    aba = b.dataset.aba;
-    document.querySelectorAll(".aba").forEach(x => x.setAttribute("aria-selected", x === b));
-    render();
-  }));
 
   document.getElementById("busca").value = busca;
   document.getElementById("busca").addEventListener("input", e => { busca = e.target.value; render(); });
@@ -1046,9 +1019,8 @@ function verificarNovidades(){
       const buscaEl = document.getElementById("busca");
       buscaEl.value = primeira.nome;
       busca = primeira.nome;
-      aba = "todas";
-      document.querySelectorAll(".aba").forEach(a =>
-        a.setAttribute("aria-selected", a.dataset.aba === "todas"));
+      filtroSituacao = "";
+      document.getElementById("filtro-situacao").value = "";
       render();
       document.getElementById("lista").scrollIntoView({behavior: "smooth"});
     }
