@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corre ES · Calendário de Corridas do Espírito Santo</title>
+<meta property="og:title" content="Corre ES · Calendário de Corridas do Espírito Santo">
+<meta property="og:description" content="Todas as corridas do ES num lugar só: data, cidade, distâncias, valor e prazo de inscrição — atualizado a cada 2 horas.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://corridas-es.vercel.app">
+<meta property="og:image" content="https://corridas-es.vercel.app/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="apple-mobile-web-app-title" content="Corre ES">
+<meta name="description" content="Todas as corridas de rua do Espírito Santo num lugar só: data, cidade, distâncias, valor e prazo de inscrição, incluindo provas previstas — atualizado a cada 2 horas.">
+<meta name="theme-color" content="#0b0f14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="canonical" href="https://corridas-es.vercel.app/">
+<style>
+:root{
+  --bg:#0b0f14; --surface:#121922; --surface2:#182231; --line:#223046;
+  --text:#eef3f8; --muted:#9db0c3; --faint:#6b7f95;
+  --accent:#ff7a1a; --accent-ink:#1a0e02; --ok:#2fbf71; --warn:#ffb020; --bad:#ff5252;
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --shadow:0 10px 30px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+a{color:inherit}
+.wrap{max-width:880px; margin:0 auto; padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+header{padding:calc(26px + env(safe-area-inset-top)) 0 6px; position:relative}
+.marca{display:flex; align-items:center; gap:14px}
+.logo{flex:0 0 auto; width:58px; height:58px; border-radius:17px;
+  background:linear-gradient(145deg,#1c2735,#10161f); border:1px solid var(--line);
+  display:grid; place-items:center; box-shadow:var(--shadow)}
+h1 .destaque{color:var(--accent)}
+.eyebrow{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700}
+h1{font-size:clamp(34px,9vw,48px); line-height:1.02; margin:2px 0 0; letter-spacing:-.03em}
+.sub{color:var(--muted); margin:14px 0 0; max-width:56ch; font-size:16.5px}
+.meta{display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 4px}
+.pill{display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border:1px solid var(--line);
+  border-radius:999px; background:var(--surface); color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums}
+.pill b{color:var(--text); font-weight:600}
+.pill .dot{width:8px; height:8px; border-radius:50%; background:var(--ok); display:inline-block;
+  box-shadow:0 0 0 0 rgba(47,191,113,.5); animation:pulso 2s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 7px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+.novidades{margin:18px 0 6px; background:linear-gradient(180deg,#0d1a12,#0b1410); border:1px solid #1f4a30;
+  border-radius:var(--r-lg); padding:16px; box-shadow:var(--shadow)}
+.novidades h2{margin:0 0 4px; font-size:16px}
+.novidades p{margin:0 0 10px; color:var(--muted); font-size:14px}
+.novidade-item{display:flex; justify-content:space-between; gap:12px; padding:10px 0;
+  border-top:1px solid #173325; min-height:44px; align-items:center}
+.novidade-item .nome{font-weight:600}
+.novidade-item .quando{color:var(--ok); font-size:13px; white-space:nowrap; font-weight:600}
+.alertas{margin:18px 0 6px; background:linear-gradient(180deg,#1a1409,#14100a); border:1px solid #3a2c12;
+  border-radius:var(--r-lg); padding:16px; box-shadow:var(--shadow)}
+.alertas h2{margin:0 0 4px; font-size:16px; display:flex; align-items:center; gap:8px}
+.alertas p{margin:0 0 10px; color:var(--muted); font-size:14px}
+.alerta-item{display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #2b2110; min-height:44px; align-items:center}
+.alerta-item:first-of-type{border-top:0}
+.alerta-item .nome{font-weight:600}
+.alerta-item .quando{color:var(--warn); font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600}
+.controles{position:sticky; top:0; z-index:10; background:rgba(11,15,20,.94); backdrop-filter:blur(10px);
+  margin:14px -16px 0; padding:10px 16px 8px; border-bottom:1px solid var(--line)}
+.busca-linha{display:grid; grid-template-columns:1fr auto; gap:8px}
+#btn-filtros{min-height:48px; padding:0 16px; border-radius:var(--r-md); border:1px solid var(--line);
+  background:var(--surface); color:var(--muted); font-weight:700; font-size:14px; cursor:pointer}
+#btn-filtros[aria-expanded="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.filtros-extra{display:none}
+.filtros-extra.aberto{display:block}
+@media (min-width:760px){ .filtros-extra{display:block} #btn-filtros{display:none} .busca-linha{grid-template-columns:1fr} }
+.busca{width:100%; min-height:46px; border-radius:var(--r-md); border:1px solid var(--line);
+  background:var(--surface); color:var(--text); padding:0 16px; font-size:16px; outline:none}
+.busca:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,122,26,.25)}
+.abas{display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--r-md); padding:5px; margin-bottom:10px}
+.aba{min-height:42px; border:0; border-radius:10px; background:transparent; color:var(--muted);
+  font-size:14px; font-weight:700; cursor:pointer; padding:6px 4px; line-height:1.2;
+  transition:transform .12s ease, background .15s ease, color .15s ease}
+.aba:active{transform:scale(.96)}
+.aba[aria-selected="true"]{background:var(--accent); color:var(--accent-ink)}
+.aba .cont{display:block; font-size:12px; font-weight:600; opacity:.85; font-variant-numeric:tabular-nums}
+.aba:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.chips{display:flex; gap:8px; overflow-x:auto; padding:10px 2px 2px; scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto; min-height:40px; padding:8px 14px; border-radius:999px; border:1px solid var(--line);
+  background:var(--surface); color:var(--muted); font-size:14px; font-weight:600; cursor:pointer;
+  transition:transform .12s ease, background .15s ease, color .15s ease}
+.chip:active{transform:scale(.96)}
+.chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.chip:focus-visible, .btn:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.mes{margin:28px 0 4px; display:flex; align-items:baseline; gap:10px}
+.mes h2{font-size:20px; margin:0; letter-spacing:-.01em}
+.mes span{color:var(--faint); font-size:13px; font-variant-numeric:tabular-nums}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:16px; margin:12px 0; box-shadow:var(--shadow)}
+.card-top{display:flex; gap:14px; align-items:flex-start}
+.data-box{flex:0 0 58px; text-align:center; background:var(--surface2); border:1px solid var(--line);
+  border-radius:var(--r-md); padding:8px 4px}
+.data-box .dia{font-size:22px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums}
+.data-box .mes-nome{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-top:3px}
+.card h3{margin:2px 0 4px; font-size:17px; line-height:1.25; text-wrap:balance}
+.local{color:var(--muted); font-size:14px; margin:0}
+.tags{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0}
+.tag{font-size:12px; font-weight:700; letter-spacing:.04em; padding:4px 9px; border-radius:999px;
+  background:var(--surface2); color:var(--muted); border:1px solid var(--line)}
+.tag.tipo{color:var(--accent); border-color:#4a2c12; background:#1d130a}
+.tag.confirmar{color:var(--warn); border-color:#4a3a12; background:#1d180a}
+.tag.prevista{color:#b79cff; border-color:#372a5e; background:#171126}
+.fatos{display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; margin:14px 0 0}
+.fato .rotulo{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:700}
+.fato .valor{font-weight:600; font-variant-numeric:tabular-nums}
+.fato .valor small{color:var(--muted); font-weight:500}
+.prazo-urgente{color:var(--warn)} .prazo-encerrado{color:var(--bad)}
+.acoes{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap}
+.btn{display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 20px;
+  border-radius:var(--r-md); font-weight:700; font-size:15px; text-decoration:none; border:1px solid transparent;
+  transition:transform .12s ease}
+.btn:active{transform:scale(.96)}
+.btn-primario{background:var(--accent); color:var(--accent-ink)}
+.btn-secundario{background:transparent; border-color:var(--line); color:var(--muted); cursor:pointer}
+details{margin-top:12px}
+summary{cursor:pointer; color:var(--muted); font-size:14px; font-weight:600; min-height:32px; display:flex; align-items:center}
+.detalhes{color:var(--muted); font-size:14px; margin:8px 0 0; overflow-wrap:anywhere}
+.vazio,.erro{text-align:center; color:var(--muted); padding:48px 16px}
+footer{color:var(--faint); font-size:13px; margin-top:36px; border-top:1px solid var(--line); padding-top:16px}
+.abas{grid-template-columns:1fr 1fr 1fr 1fr}
+.fav-btn{margin-left:auto; flex:0 0 auto; width:48px; height:48px; border-radius:14px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--faint); font-size:22px; cursor:pointer; line-height:1;
+  transition:transform .12s ease, color .15s ease, border-color .15s ease}
+.fav-btn:active{transform:scale(.92)}
+.fav-btn[aria-pressed="true"]{color:#ffcf3f; border-color:#5e4a12; background:#1d180a}
+.tag.esgotada{color:var(--bad); border-color:#5e1f1f; background:#1d0a0a}
+.tag.clima{color:#7fd4ff; border-color:#1f425e; background:#0a1620}
+.selects{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:10px}
+.selects select{min-height:48px; border-radius:var(--r-md); border:1px solid var(--line);
+  background:var(--surface); color:var(--text); padding:0 12px; font-size:15px; width:100%}
+#mapa{height:340px; border-radius:var(--r-lg); border:1px solid var(--line); margin:12px 0 4px; z-index:1}
+.selects #ordenar{grid-column:1 / -1}
+.mapa-linha{margin:14px 0 0}
+.mapa-dica{color:var(--faint); font-size:13px; margin:6px 2px 0}
+.popup-btn{margin-top:8px; padding:8px 12px; border-radius:8px; border:0; background:#ff7a1a; color:#1a0e02; font-weight:700; cursor:pointer; font-size:13px}
+.card.destaque{border-color:var(--accent); box-shadow:0 0 0 2px rgba(255,122,26,.35), var(--shadow)}
+.tag.perto{color:#9be7b5; border-color:#1f5e3a; background:#0a1d12}
+.acoes details.cal{margin:0}
+details.cal[open]{flex-basis:100%}
+details.cal > summary{list-style:none}
+details.cal > summary::-webkit-details-marker{display:none}
+.cal-opcoes{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+.aviso{position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); max-width:560px; margin:0 auto;
+  background:#223046; color:var(--text); padding:12px 16px; border-radius:12px; z-index:50; box-shadow:var(--shadow); text-align:center; font-size:14px}
+#btn-mapa{width:100%; gap:8px; color:var(--text); background:var(--surface)}
+#btn-mapa[aria-expanded="true"]{border-color:var(--accent); color:var(--accent)}
+.ferramentas{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 0}
+.ferramenta{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:16px}
+.ferramenta h3{margin:0 0 8px; font-size:15px}
+.ferramenta label{display:block; font-size:12px; color:var(--faint); font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin:10px 0 4px}
+.ferramenta input,.ferramenta select{width:100%; min-height:44px; border-radius:10px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--text); padding:0 12px; font-size:16px}
+.ferramenta .resultado{margin-top:12px; font-weight:700; font-variant-numeric:tabular-nums}
+.ferramenta p{color:var(--muted); font-size:13px; margin:8px 0 0}
+@media (max-width:560px){ .ferramentas{grid-template-columns:1fr} .aba{font-size:12.5px} }
+@media (min-width:640px){ .fatos{grid-template-columns:repeat(4,1fr)} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; scroll-behavior:auto!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca">
+      <div class="logo" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <path d="M6 27a13 13 0 1 1 24 0" stroke="#ff7a1a" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M11.5 27a7.5 7.5 0 1 1 13 0" stroke="#eef3f8" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+          <circle cx="18" cy="27" r="2.6" fill="#ff7a1a"/>
+        </svg>
+      </div>
+      <div>
+        <div class="eyebrow">Espírito Santo · ano todo</div>
+        <h1>Corre <span class="destaque">ES</span></h1>
+      </div>
+    </div>
+    <p class="sub">Todas as corridas capixabas num lugar só — data, cidade, distâncias, valor e prazo de inscrição, incluindo as previstas pelo histórico das edições anteriores. Atualizado a cada 2 horas, para você não perder prazo nem virada de lote.</p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <section class="novidades" id="novidades" hidden>
+    <h2 id="novidades-titulo">Novidades desde sua última visita</h2>
+    <p id="novidades-sub"></p>
+    <div id="novidades-lista"></div>
+    <div class="acoes">
+      <button class="btn btn-primario" id="btn-novidades-ver" type="button">Ver provas novas</button>
+      <button class="btn btn-secundario" id="btn-novidades-fechar" type="button">Entendi</button>
+    </div>
+  </section>
+
+  <section class="alertas" id="alertas" hidden>
+    <h2>⏳ Inscrições fechando em até 7 dias</h2>
+    <p>Não deixa passar o prazo nem a virada de lote.</p>
+    <div id="alertas-lista"></div>
+  </section>
+
+  <div class="controles">
+    <div class="abas" role="tablist" aria-label="Visões do calendário">
+      <button class="aba" role="tab" data-aba="todas" aria-selected="true">Todas<span class="cont" id="cont-todas"></span></button>
+      <button class="aba" role="tab" data-aba="abertas" aria-selected="false">Inscrições abertas<span class="cont" id="cont-abertas"></span></button>
+      <button class="aba" role="tab" data-aba="fechando" aria-selected="false">Fechando em 7 dias<span class="cont" id="cont-fechando"></span></button>
+      <button class="aba" role="tab" data-aba="minhas" aria-selected="false">★ Minhas<span class="cont" id="cont-minhas"></span></button>
+    </div>
+    <div class="busca-linha">
+      <input class="busca" id="busca" type="search" placeholder="Buscar prova ou cidade…" aria-label="Buscar prova ou cidade" autocomplete="off">
+      <button id="btn-filtros" type="button" aria-expanded="false">Filtros</button>
+    </div>
+    <div class="filtros-extra" id="filtros-extra">
+    <div class="chips" id="chips-tipo" role="group" aria-label="Filtrar por tipo"></div>
+    <div class="chips" id="chips-mes" role="group" aria-label="Filtrar por mês"></div>
+    <div class="selects">
+      <select id="filtro-distancia" aria-label="Filtrar por distância">
+        <option value="">Todas as distâncias</option>
+        <option value="curta">Até 5 km</option>
+        <option value="media">6 a 10 km</option>
+        <option value="longa">11 a 21 km</option>
+        <option value="ultra">Acima de 21 km</option>
+      </select>
+      <select id="filtro-cidade" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select>
+      <select id="ordenar" aria-label="Ordenar provas">
+        <option value="data">Ordenar: data da prova</option>
+        <option value="prazo">Ordenar: prazo de inscrição</option>
+        <option value="valor">Ordenar: menor valor</option>
+        <option value="perto">Ordenar: mais perto de mim</option>
+      </select>
+    </div>
+    </div>
+  </div>
+
+  <div class="mapa-linha">
+    <button class="btn btn-secundario" id="btn-mapa" type="button" aria-expanded="false" aria-controls="mapa">🗺️ Ver mapa das provas</button>
+  </div>
+  <div id="mapa" hidden></div>
+  <p class="mapa-dica" id="mapa-dica" hidden></p>
+  <main id="lista" aria-live="polite"><div class="vazio">Carregando corridas…</div></main>
+
+  <section class="ferramentas">
+    <div class="ferramenta">
+      <h3>Calculadora de pace</h3>
+      <label for="pace-dist">Distância (km)</label>
+      <input id="pace-dist" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ex.: 10">
+      <label for="pace-tempo">Tempo alvo (h:mm:ss ou mm:ss)</label>
+      <input id="pace-tempo" type="text" inputmode="numeric" placeholder="Ex.: 50:00">
+      <div class="resultado" id="pace-resultado"></div>
+      <p>Ritmo médio necessário e parciais a cada quilômetro.</p>
+    </div>
+    <div class="ferramenta">
+      <h3>Plano até a prova</h3>
+      <label for="plano-prova">Prova favorita</label>
+      <select id="plano-prova"><option value="">Marque uma favorita com ★</option></select>
+      <label for="plano-nivel">Seu nível</label>
+      <select id="plano-nivel">
+        <option value="iniciante">Iniciante (3x por semana)</option>
+        <option value="intermediario">Intermediário (4x por semana)</option>
+        <option value="avancado">Avançado (5x por semana)</option>
+      </select>
+      <div class="resultado" id="plano-resultado"></div>
+      <p>Semanas restantes e volume sugerido até a largada. Ajuste com seu treinador ou relógio.</p>
+    </div>
+    <div class="ferramenta">
+      <h3>Lembretes das favoritas</h3>
+      <p>Ative para o app avisar neste celular, ao ser aberto, quando uma favorita estiver a 7 dias ou menos de fechar inscrição. Você também pode copiar sua lista para mandar no WhatsApp.</p>
+      <div class="acoes">
+        <button class="btn btn-primario" id="btn-notificacoes" type="button">Ativar avisos</button>
+        <button class="btn btn-secundario" id="btn-copiar-favoritas" type="button">Copiar lista p/ WhatsApp</button>
+      </div>
+      <div class="resultado" id="lembrete-resultado"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong style="color:var(--text)">Corre ES</strong> — calendário das corridas do Espírito Santo. Marque suas favoritas com ★, filtre por distância e cidade e compartilhe com quem corre com você.</p>
+    <div class="acoes" style="margin:12px 0 18px">
+      <button class="btn btn-primario" id="btn-compartilhar-site" type="button">Compartilhar o Corre ES</button>
+    </div>
+    <p>Datas, valores e prazos podem mudar — confirme sempre no regulamento e na página oficial de inscrição antes de se inscrever. Provas marcadas como “prevista” têm data estimada pela edição anterior e ainda não foram anunciadas para 2027; as marcadas como “a confirmar” ainda não têm página oficial localizada. Treinões, trail e obstáculos estão identificados.</p>
+    <p id="rodape-meta"></p>
+  </footer>
+</div>
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script>
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const MESES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+let DADOS = null, filtroTipo = "Todas", filtroMes = "Todos", busca = "", aba = "todas";
+let filtroDistancia = "", filtroCidade = "", ordenarPor = "data";
+let ultimasVisiveis = [], minhaPos = null, porSlug = {};
+const chaveFav = c => c.nome + "|" + c.data;
+let favoritas = new Set(JSON.parse(localStorage.getItem("corridas-es-favoritas") || "[]"));
+const salvarFavoritas = () => localStorage.setItem("corridas-es-favoritas", JSON.stringify([...favoritas]));
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const hoje = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const parseISO = iso => iso ? new Date(iso + "T12:00:00") : null;
+const diasAte = iso => {
+  if(!iso) return null;
+  const [a, m, d] = iso.split("-").map(Number);
+  const alvo = Date.UTC(a, m - 1, d);
+  const agora = new Date();
+  const hojeUTC = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  return Math.round((alvo - hojeUTC) / 86400000);
+};
+
+// prova ainda por acontecer (a de hoje conta)
+const futura = c => (diasAte(c.data) ?? -1) >= 0;
+// identificador estável da prova, usado no link direto (#p-...)
+const slug = c => norm(c.nome + "-" + c.data).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const linkProva = c => "https://corridas-es.vercel.app/#p-" + slug(c);
+function mostrarAviso(txt){
+  const el = document.getElementById("aviso");
+  el.textContent = txt; el.hidden = false;
+  clearTimeout(mostrarAviso.t); mostrarAviso.t = setTimeout(() => { el.hidden = true; }, 4500);
+}
+// "hoje às 15h49", a partir do cabeçalho Last-Modified do arquivo de dados
+function formatarAtualizacao(lm){
+  if(!lm) return "";
+  const t = new Date(lm); if(isNaN(t)) return "";
+  const hh = t.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo"}).replace(":", "h");
+  const dia = isoLocal(t), ontem = isoLocal(new Date(Date.now() - 86400000));
+  const quando = dia === isoLocal() ? "hoje" : dia === ontem ? "ontem" : "em " + t.toLocaleDateString("pt-BR");
+  return `${quando} às ${hh}`;
+}
+// data local (fuso do aparelho) em AAAA-MM-DD
+const isoLocal = (dt = new Date()) =>
+  `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+// evento de dia inteiro no Google Agenda: o fim é o dia seguinte (exclusivo)
+const diaSeguinte = iso => {
+  const [a, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(a, m - 1, d + 1)).toISOString().slice(0, 10).replaceAll("-", "");
+};
+// links de agregador/redes sociais não são página de inscrição
+const linkInformativo = url => /worldracecalendar\.com|corridasbr\.com\.br|instagram\.com|facebook\.com|\.pdf(\?|$)/i.test(url || "");
+// valor numérico para ordenar: gratuito = 0, sem valor = fim da lista
+const valorNum = c => {
+  if(!c.valor) return Infinity;
+  if(/^gratuito/i.test(c.valor)) return 0;
+  const n = parseFloat(c.valor.replace(/[^0-9,]/g, "").replace(",", "."));
+  return isNaN(n) ? Infinity : n;
+};
+// aviso no aparelho: no Android o construtor Notification não existe,
+// então usa o service worker; nunca deixa um erro interromper a página
+async function avisar(titulo, corpo){
+  try{
+    if("serviceWorker" in navigator){
+      const reg = await navigator.serviceWorker.getRegistration();
+      if(reg){ await reg.showNotification(titulo, {body: corpo, icon: "icon-192.png", tag: titulo}); return; }
+    }
+    new Notification(titulo, {body: corpo, icon: "icon-192.png"});
+  }catch(e){}
+}
+
+function textoPrazo(c){
+  const provaDias = c.data ? diasAte(c.data) : null;
+  const prazoDias = c.prazo_iso ? diasAte(c.prazo_iso) : null;
+  if(c.esgotada) return '<span class="valor prazo-encerrado">esgotado</span>';
+  if((provaDias !== null && provaDias <= 0) || (prazoDias !== null && prazoDias < 0))
+    return `<span class="valor prazo-encerrado">encerradas${c.prazo ? " <small>· foi até " + esc(c.prazo) + "</small>" : ""}</span>`;
+  if(!c.prazo) return '<span class="valor"><small>ainda não divulgado</small></span>';
+  const d = diasAte(c.prazo_iso);
+  if(d === null) return `<span class="valor">${esc(c.prazo)}</span>`;
+  if(d < 0) return `<span class="valor prazo-encerrado">${esc(c.prazo)} <small>· encerrado</small></span>`;
+  if(d === 0) return `<span class="valor prazo-urgente">${esc(c.prazo)} <small>· hoje!</small></span>`;
+  if(d <= 7) return `<span class="valor prazo-urgente">${esc(c.prazo)} <small>· faltam ${d} ${d===1?"dia":"dias"}</small></span>`;
+  return `<span class="valor">${esc(c.prazo)}</span>`;
+}
+
+function cartao(c){
+  const d = parseISO(c.data);
+  const dia = d ? d.getDate() : "—";
+  const mesNome = d ? MESES_CURTO[d.getMonth()] : "";
+  const faltam = diasAte(c.data);
+  const quando = faltam === null ? "" : faltam < 0 ? "já foi" : faltam === 0 ? "é hoje" : faltam === 1 ? "é amanhã" : `faltam ${faltam} dias`;
+  const dist = c.distancias && c.distancias.length ? c.distancias.join(" · ") : "a confirmar";
+  const valor = !c.valor ? '<small>ainda não divulgado</small>'
+    : /^gratuito/i.test(c.valor) ? esc(c.valor)
+    : `a partir de ${esc(c.valor)}`;
+  const hora = c.hora ? esc(c.hora) : '<small>a confirmar</small>';
+  const tags = [`<span class="tag tipo">${esc(c.tipo)}</span>`];
+  if(c.esgotada) tags.push('<span class="tag esgotada">esgotado / confirmar vagas</span>');
+  if(c.prevista) tags.push('<span class="tag prevista">prevista</span>');
+  else if(c.confirmar) tags.push('<span class="tag confirmar">a confirmar</span>');
+  if(quando) tags.push(`<span class="tag">${quando}</span>`);
+  if(ordenarPor === "perto"){ const km = distKm(c); if(isFinite(km)) tags.push(`<span class="tag perto">~${km < 1 ? "menos de 1" : Math.round(km)} km de você</span>`); }
+  const prazoDias = c.prazo_iso ? diasAte(c.prazo_iso) : null;
+  const provaDias = c.data ? diasAte(c.data) : null;
+  const encerrada = c.esgotada || (prazoDias !== null && prazoDias < 0) ||
+    (provaDias !== null && provaDias <= 0);
+  const botao = encerrada
+    ? `<span class="btn btn-secundario" aria-disabled="true">${c.esgotada ? "Esgotado" : "Inscrições encerradas"}</span>`
+    : c.link
+    ? (linkInformativo(c.link)
+      ? `<a class="btn btn-secundario" href="${esc(c.link)}" target="_blank" rel="noopener">Ver informações</a>`
+      : `<a class="btn btn-primario" href="${esc(c.link)}" target="_blank" rel="noopener">Inscrever-se</a>`)
+    : `<span class="btn btn-secundario" aria-disabled="true">Inscrição ainda sem link</span>`;
+  const gcalUrl = c.data ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(c.nome)}&dates=${c.data.replaceAll("-","")}/${diaSeguinte(c.data)}&details=${encodeURIComponent("Corrida em " + (c.cidade||"ES") + (c.link ? " · Inscrição: " + c.link : "") + " · " + linkProva(c))}&location=${encodeURIComponent((c.cidade||"") + ", ES")}` : "";
+  const gcal = c.data ? `<details class="cal"><summary class="btn btn-secundario">+ Calendário</summary><div class="cal-opcoes"><a class="btn btn-secundario" target="_blank" rel="noopener" href="${gcalUrl}">Google Agenda</a><button class="btn btn-secundario" type="button" data-ics="${esc(slug(c))}">iPhone / Outlook</button></div></details>` : "";
+  const compartilhar = `<button class="btn btn-secundario" type="button" data-compartilhar="${esc(c.nome)}|${esc(c.data_txt)}|${esc(c.cidade)}|${esc(c.valor)}|${esc(c.prazo)}|${esc(c.link)}|${esc(slug(c))}">Compartilhar</button>`;
+  return `<article class="card" id="p-${esc(slug(c))}">
+    <div class="card-top">
+      <div class="data-box"><div class="dia">${dia}</div><div class="mes-nome">${mesNome}</div></div>
+      <div>
+        <h3>${esc(c.nome)}</h3>
+        <p class="local">${esc(c.cidade || "Cidade a confirmar")}${c.data_txt ? " · " + esc(c.data_txt) : ""}</p>
+        <div class="tags">${tags.join("")}<span class="tag clima" data-clima="${esc(c.cidade)}|${esc(c.data || "")}" hidden></span></div>
+      </div>
+      <button class="fav-btn" type="button" data-fav="${esc(chaveFav(c))}" aria-pressed="${favoritas.has(chaveFav(c))}" aria-label="Marcar como favorita">${favoritas.has(chaveFav(c)) ? "★" : "☆"}</button>
+    </div>
+    <div class="fatos">
+      <div class="fato"><div class="rotulo">Distâncias</div><div class="valor">${esc(dist)}</div></div>
+      <div class="fato"><div class="rotulo">Largada</div><div class="valor">${hora}</div></div>
+      <div class="fato"><div class="rotulo">Valor</div><div class="valor">${valor}</div></div>
+      <div class="fato"><div class="rotulo">Inscrições até</div>${textoPrazo(c)}</div>
+    </div>
+    <div class="acoes">${botao}${gcal}${compartilhar}</div>
+  </article>`;
+}
+
+function inscricaoAberta(c){
+  const dPrazo = diasAte(c.prazo_iso);
+  if(dPrazo !== null) return dPrazo >= 0;
+  // sem prazo divulgado: aberta so com link e valor confirmados na fonte
+  // e com a prova ainda no futuro (prova de hoje ja largou/encerrou inscricao)
+  return Boolean(c.aberta_sem_prazo) && (diasAte(c.data) ?? -1) > 0;
+}
+function fechandoEm7(c){
+  const d = diasAte(c.prazo_iso);
+  return d !== null && d >= 0 && d <= 7;
+}
+
+function render(){
+  const lista = document.getElementById("lista");
+  if(!DADOS) return;
+  const q = norm(busca);
+  const visiveis = DADOS.corridas.filter(c => {
+    if(!futura(c)) return false;
+    if(aba === "abertas" && !inscricaoAberta(c)) return false;
+    if(aba === "fechando" && !fechandoEm7(c)) return false;
+    if(aba === "minhas" && !favoritas.has(chaveFav(c))) return false;
+    if(filtroCidade && c.cidade !== filtroCidade && !(c.cidade || "").includes(filtroCidade)) return false;
+    if(filtroDistancia){
+      const ds = (c.distancias || []).map(x => parseFloat(x.replace(",", ".")));
+      if(!ds.length) return false;
+      const ok = filtroDistancia === "curta" ? ds.some(d => d <= 5)
+        : filtroDistancia === "media" ? ds.some(d => d > 5 && d <= 10)
+        : filtroDistancia === "longa" ? ds.some(d => d > 10 && d <= 21)
+        : ds.some(d => d > 21);
+      if(!ok) return false;
+    }
+    if(filtroTipo !== "Todas" && c.tipo !== filtroTipo) return false;
+    if(filtroMes !== "Todos" && `${c.ano}-${c.mes}` !== filtroMes) return false;
+    if(q && !norm(c.nome + " " + c.cidade).includes(q)) return false;
+    return true;
+  });
+  if(ordenarPor === "prazo") visiveis.sort((a,b) => (a.prazo_iso || "9999").localeCompare(b.prazo_iso || "9999"));
+  if(ordenarPor === "valor"){
+    visiveis.sort((a,b) => (valorNum(a) - valorNum(b)) || a.data.localeCompare(b.data));
+  }
+  if(ordenarPor === "perto"){
+    const dk = c => distKm(c);
+    visiveis.sort((a,b) => { const x = dk(a), y = dk(b); return (x === y ? 0 : x === Infinity ? 1 : y === Infinity ? -1 : x - y) || a.data.localeCompare(b.data); });
+  }
+  ultimasVisiveis = visiveis;
+  atualizarMapa();
+  salvarURL();
+  if(!visiveis.length){
+    lista.innerHTML = aba === "fechando"
+      ? '<div class="vazio">Nenhuma inscrição fechando nos próximos 7 dias. Respira.</div>'
+      : aba === "minhas"
+      ? '<div class="vazio">Nenhuma favorita ainda.<br>Toque na ☆ de uma prova para ela aparecer aqui.</div>'
+      : aba === "abertas"
+      ? '<div class="vazio">Nenhuma corrida com inscrição aberta nesses filtros.<br>Tenta limpar a busca ou escolher outro mês.</div>'
+      : '<div class="vazio">Nenhuma corrida encontrada com esses filtros.<br>Tenta limpar a busca ou escolher outro mês.</div>';
+    return;
+  }
+  let html = "", chaveAtual = "";
+  // agrupar por mês só faz sentido na ordem por data; nas outras ordens
+  // os meses se repetiriam
+  const agrupar = ordenarPor === "data";
+  if(!agrupar){
+    const rotulo = ordenarPor === "prazo" ? "por prazo de inscrição" : ordenarPor === "perto" ? "pela distância até você" : "por menor valor";
+    html += `<div class="mes"><h2>Ordenadas ${rotulo}</h2><span>${visiveis.length} ${visiveis.length===1?"prova":"provas"}</span></div>`;
+  }
+  for(const c of visiveis){
+    const chave = `${c.ano}-${c.mes}`;
+    if(agrupar && chave !== chaveAtual){
+      chaveAtual = chave;
+      const qtd = visiveis.filter(x => `${x.ano}-${x.mes}` === chave).length;
+      html += `<div class="mes"><h2>${MESES[c.mes-1][0].toUpperCase() + MESES[c.mes-1].slice(1)} de ${c.ano}</h2><span>${qtd} ${qtd===1?"prova":"provas"}</span></div>`;
+    }
+    html += cartao(c);
+  }
+  lista.innerHTML = html;
+  lista.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.fav;
+    favoritas.has(k) ? favoritas.delete(k) : favoritas.add(k);
+    salvarFavoritas(); atualizarContadores(); montarPlano(); render();
+  }));
+  lista.querySelectorAll("[data-compartilhar]").forEach(b => b.addEventListener("click", async () => {
+    const [nome, data, cidade, valor, prazo, link, id] = b.dataset.compartilhar.split("|");
+    const texto = `🏃 ${nome}\n📅 ${data} · ${cidade}/ES` +
+      (valor ? `\n💰 a partir de ${valor}` : "") +
+      (prazo ? `\n⏳ inscrições até ${prazo}` : "") +
+      (link ? `\n🔗 ${link}` : "") +
+      `\nVer no Corre ES: https://corridas-es.vercel.app/#p-${id}`;
+    if(navigator.share){ try{ await navigator.share({text: texto}); return; }catch(e){} }
+    window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+  }));
+  lista.querySelectorAll("[data-ics]").forEach(b => b.addEventListener("click", () => {
+    const c = porSlug[b.dataset.ics]; if(c) baixarICS(c);
+  }));
+  carregarClima();
+}
+
+function baixarICS(c){
+  const e = s => String(s || "").replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+  const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Corre ES//PT-BR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    `UID:${slug(c)}@corridas-es.vercel.app`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+    `DTSTART;VALUE=DATE:${c.data.replaceAll("-", "")}`,
+    `DTEND;VALUE=DATE:${diaSeguinte(c.data)}`,
+    `SUMMARY:${e(c.nome)}`,
+    `LOCATION:${e((c.cidade || "") + ", ES")}`,
+    `DESCRIPTION:${e("Corrida em " + (c.cidade || "ES") + (c.hora ? " · largada " + c.hora : "") + (c.link ? " · Inscrição: " + c.link : "") + " · " + linkProva(c))}`,
+    `URL:${linkProva(c)}`,
+    "END:VEVENT", "END:VCALENDAR"];
+  const blob = new Blob([linhas.join("\r\n") + "\r\n"], {type: "text/calendar;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = slug(c) + ".ics";
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+// filtros e abas no endereço, para o link compartilhado abrir igual
+function salvarURL(){
+  const p = new URLSearchParams();
+  if(aba !== "todas") p.set("aba", aba);
+  if(busca) p.set("q", busca);
+  if(filtroTipo !== "Todas") p.set("tipo", filtroTipo);
+  if(filtroMes !== "Todos") p.set("mes", filtroMes);
+  if(filtroDistancia) p.set("dist", filtroDistancia);
+  if(filtroCidade) p.set("cidade", filtroCidade);
+  if(ordenarPor === "prazo" || ordenarPor === "valor") p.set("ordem", ordenarPor);
+  const q = p.toString();
+  try{ history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash); }catch(e){}
+}
+function lerURL(){
+  const p = new URLSearchParams(location.search);
+  aba = ["todas","abertas","fechando","minhas"].includes(p.get("aba")) ? p.get("aba") : "todas";
+  busca = p.get("q") || "";
+  filtroTipo = p.get("tipo") || "Todas";
+  filtroMes = p.get("mes") || "Todos";
+  filtroDistancia = ["curta","media","longa","ultra"].includes(p.get("dist")) ? p.get("dist") : "";
+  filtroCidade = p.get("cidade") || "";
+  ordenarPor = ["prazo","valor"].includes(p.get("ordem")) ? p.get("ordem") : "data";
+}
+function garantirOpcaoCidade(cidade){
+  const sel = document.getElementById("filtro-cidade");
+  if(cidade && ![...sel.options].some(o => o.value === cidade)){
+    const o = document.createElement("option"); o.value = cidade; o.textContent = cidade; sel.appendChild(o);
+  }
+  sel.value = cidade;
+}
+function escolherCidade(cidade){ filtroCidade = cidade; garantirOpcaoCidade(cidade); render(); }
+
+// distância em linha reta até a cidade da prova (km)
+function distKm(c){
+  if(!minhaPos) return Infinity;
+  const k = cidadeCoords(c); if(!k) return Infinity;
+  const r = x => x * Math.PI / 180, [la, lo] = COORDS[k];
+  const a = Math.sin(r(la - minhaPos[0]) / 2) ** 2 + Math.cos(r(minhaPos[0])) * Math.cos(r(la)) * Math.sin(r(lo - minhaPos[1]) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(a));
+}
+function pedirLocalizacao(sel){
+  if(!navigator.geolocation){ mostrarAviso("Este navegador não informa a localização."); sel.value = ordenarPor; return; }
+  sel.disabled = true;
+  mostrarAviso("Buscando sua localização…");
+  navigator.geolocation.getCurrentPosition(p => {
+    minhaPos = [p.coords.latitude, p.coords.longitude];
+    sel.disabled = false; ordenarPor = "perto"; document.getElementById("aviso").hidden = true; render();
+  }, () => {
+    sel.disabled = false; sel.value = ordenarPor;
+    mostrarAviso("Não consegui sua localização. Confira se o navegador tem permissão.");
+  }, {timeout: 12000, maximumAge: 600000});
+}
+
+// dados estruturados para o Google entender cada prova como evento
+function publicarDadosEstruturados(){
+  const eventos = DADOS.corridas.filter(c => futura(c) && !c.prevista).map(c => {
+    const ev = {"@type": "SportsEvent", name: c.nome, startDate: c.data, endDate: c.data, sport: "Corrida de rua",
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      url: linkProva(c),
+      location: {"@type": "Place", name: (c.cidade || "Espírito Santo") + ", ES",
+        address: {"@type": "PostalAddress", addressLocality: (c.cidade || "").split(" x ")[0], addressRegion: "ES", addressCountry: "BR"}}};
+    if(c.link && !linkInformativo(c.link) && isFinite(valorNum(c)))
+      ev.offers = {"@type": "Offer", url: c.link, price: valorNum(c), priceCurrency: "BRL",
+        availability: c.esgotada ? "https://schema.org/SoldOut" : "https://schema.org/InStock"};
+    return ev;
+  });
+  const s = document.createElement("script");
+  s.type = "application/ld+json";
+  s.textContent = JSON.stringify({"@context": "https://schema.org", "@graph": eventos}).replace(/</g, "\\u003c");
+  document.head.appendChild(s);
+}
+
+function montarChips(el, opcoes, atual, aoEscolher){
+  el.innerHTML = opcoes.map(o =>
+    `<button class="chip" data-valor="${esc(o.valor)}" aria-pressed="${o.valor===atual}">${esc(o.rotulo)}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    aoEscolher(b.dataset.valor);
+    el.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.valor === b.dataset.valor));
+    render();
+  }));
+}
+
+const COORDS = {
+  "Vitória":[-20.315,-40.312],"Vila Velha":[-20.329,-40.292],"Serra":[-20.128,-40.307],
+  "Cariacica":[-20.263,-40.416],"Guarapari":[-20.674,-40.509],"Piúma":[-20.835,-40.727],
+  "Marataízes":[-21.043,-40.830],"Itapemirim":[-21.011,-40.834],"Anchieta":[-20.806,-40.643],
+  "Aracruz":[-19.820,-40.273],"Linhares":[-19.391,-40.072],"São Mateus":[-18.716,-39.858],
+  "Colatina":[-19.539,-40.630],"Cachoeiro de Itapemirim":[-20.848,-41.113],
+  "Domingos Martins":[-20.363,-40.659],"Jerônimo Monteiro":[-20.789,-41.398],
+  "Ibatiba":[-20.234,-41.510],"Vargem Alta":[-20.672,-41.007],"Iconha":[-20.789,-40.809],
+  "Afonso Cláudio":[-20.077,-41.126],"Santa Leopoldina":[-20.100,-40.526],
+  "Ibitirama":[-20.540,-41.677],"Iúna":[-20.349,-41.536],"Viana":[-20.390,-40.494],
+  "Sooretama":[-19.190,-40.098],"Água Doce do Norte":[-18.548,-40.985],
+  "Vila Valério":[-18.995,-40.387],"Castelo":[-20.602,-41.203],"Jaguaré":[-18.905,-40.077],
+  "Dores do Rio Preto":[-20.693,-41.840]
+};
+let mapa = null, mapaAberto = false, camada = null, leafletPromessa = null;
+const cidadeCoords = c => Object.keys(COORDS).find(k => (c.cidade || "").includes(k));
+// a biblioteca do mapa só é baixada quando a pessoa abre o mapa
+function carregarLeaflet(){
+  if(window.L) return Promise.resolve();
+  if(leafletPromessa) return leafletPromessa;
+  leafletPromessa = new Promise((ok, erro) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    js.onload = () => ok(); js.onerror = () => { leafletPromessa = null; erro(); };
+    document.head.appendChild(js);
+  });
+  return leafletPromessa;
+}
+async function alternarMapa(){
+  const el = document.getElementById("mapa");
+  mapaAberto = !mapaAberto;
+  el.hidden = !mapaAberto;
+  const btnMapa = document.getElementById("btn-mapa");
+  btnMapa.textContent = mapaAberto ? "✕ Fechar mapa" : "🗺️ Ver mapa das provas";
+  btnMapa.setAttribute("aria-expanded", mapaAberto);
+  document.getElementById("mapa-dica").hidden = true;
+  if(!mapaAberto) return;
+  if(!mapa){
+    btnMapa.disabled = true;
+    try{ await carregarLeaflet(); }
+    catch(e){ btnMapa.disabled = false; mapaAberto = false; el.hidden = true; btnMapa.textContent = "🗺️ Ver mapa das provas";
+      btnMapa.setAttribute("aria-expanded", false); mostrarAviso("Não consegui carregar o mapa. Confira a conexão."); return; }
+    btnMapa.disabled = false;
+    mapa = L.map("mapa").setView([-20.3, -40.6], 7);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {attribution: "© OpenStreetMap"}).addTo(mapa);
+    camada = L.layerGroup().addTo(mapa);
+  }
+  atualizarMapa();
+  setTimeout(() => mapa.invalidateSize(), 60);
+}
+// o mapa mostra só as provas da lista (mesmos filtros e aba)
+function atualizarMapa(){
+  if(!mapa || !mapaAberto) return;
+  camada.clearLayers();
+  const porCidade = {};
+  for(const c of ultimasVisiveis){ const k = cidadeCoords(c); if(k) (porCidade[k] = porCidade[k] || []).push(c); }
+  let n = 0;
+  for(const [cidade, provas] of Object.entries(porCidade)){
+    n += provas.length;
+    const div = document.createElement("div");
+    div.innerHTML = `<b>${esc(cidade)}</b> · ${provas.length} ${provas.length === 1 ? "prova" : "provas"}<br>` +
+      provas.slice(0, 6).map(p => `${esc(p.data_txt)} — ${esc(p.nome)}`).join("<br>") +
+      (provas.length > 6 ? `<br>…e mais ${provas.length - 6}` : "") + "<br>";
+    if(filtroCidade !== cidade){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "popup-btn"; b.textContent = "Ver só as provas daqui";
+      b.addEventListener("click", () => { mapa.closePopup(); escolherCidade(cidade);
+        document.getElementById("lista").scrollIntoView({behavior: "smooth"}); });
+      div.appendChild(b);
+    }
+    L.marker(COORDS[cidade]).addTo(camada).bindPopup(div);
+  }
+  const dica = document.getElementById("mapa-dica");
+  dica.textContent = n
+    ? `${n} ${n === 1 ? "prova" : "provas"} no mapa, seguindo os filtros. Toque numa cidade para ver só as provas dela.`
+    : "Nenhuma prova com local conhecido nesses filtros.";
+  dica.hidden = false;
+}
+
+const climaCache = {};
+async function carregarClima(){
+  const hojeISO = isoLocal();
+  const limite = isoLocal(new Date(Date.now() + 15 * 86400000));
+  for(const el of document.querySelectorAll("[data-clima]")){
+    const [cidadeTxt, data] = el.dataset.clima.split("|");
+    if(!data || data < hojeISO || data > limite) continue;
+    const cidade = Object.keys(COORDS).find(k => cidadeTxt.includes(k));
+    if(!cidade) continue;
+    const chave = cidade + "|" + data;
+    if(!(chave in climaCache)){
+      climaCache[chave] = null;
+      try{
+        const [lat, lon] = COORDS[cidade];
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&start_date=${data}&end_date=${data}`);
+        const j = await r.json();
+        if(j.daily && j.daily.temperature_2m_max && j.daily.temperature_2m_max[0] != null){
+          climaCache[chave] = `${Math.round(j.daily.temperature_2m_min[0])}–${Math.round(j.daily.temperature_2m_max[0])}°C` +
+            (j.daily.precipitation_probability_max[0] != null ? ` · chuva ${j.daily.precipitation_probability_max[0]}%` : "");
+        }
+      }catch(e){}
+    }
+    if(climaCache[chave]){ el.textContent = "🌤 " + climaCache[chave]; el.hidden = false; }
+  }
+}
+
+function atualizarContadores(){
+  if(!DADOS) return;
+  document.getElementById("cont-minhas").textContent =
+    favoritas.size + (favoritas.size === 1 ? " prova" : " provas");
+}
+
+function montarPlano(){
+  const sel = document.getElementById("plano-prova");
+  if(!DADOS || !sel) return;
+  const favs = DADOS.corridas.filter(c => favoritas.has(chaveFav(c)) && c.data);
+  sel.innerHTML = favs.length
+    ? favs.map(c => `<option value="${esc(c.data)}|${esc(c.nome)}">${esc(c.nome)} · ${esc(c.data_txt)}</option>`).join("")
+    : '<option value="">Marque uma favorita com ★</option>';
+  calcularPlano();
+}
+function calcularPlano(){
+  const sel = document.getElementById("plano-prova");
+  const out = document.getElementById("plano-resultado");
+  if(!sel || !sel.value){ out.textContent = ""; return; }
+  const [data, nome] = sel.value.split("|");
+  const dias = diasAte(data);
+  const nivel = document.getElementById("plano-nivel").value;
+  const freq = {iniciante: "3 treinos/semana", intermediario: "4 treinos/semana", avancado: "5 treinos/semana"}[nivel];
+  if(dias === null || dias < 0){ out.textContent = "Essa prova já passou."; return; }
+  const semanas = Math.floor(dias / 7);
+  const fase = semanas <= 1 ? "semana da prova: só rodagem leve e descanso"
+    : semanas <= 3 ? "reta final: reduza o volume (taper)"
+    : semanas <= 8 ? "fase específica: treinos no ritmo da prova"
+    : "base: construa volume aos poucos, +10% por semana no máximo";
+  out.textContent = `${nome}: faltam ${dias} dias (${semanas} semanas). ${freq} · ${fase}.`;
+}
+function calcularPace(){
+  const dist = parseFloat(document.getElementById("pace-dist").value.replace(",", "."));
+  const tempoTxt = document.getElementById("pace-tempo").value.trim();
+  const out = document.getElementById("pace-resultado");
+  const partes = tempoTxt.split(":").map(Number);
+  if(!dist || partes.some(isNaN) || partes.length < 2){ out.textContent = ""; return; }
+  const seg = partes.length === 3 ? partes[0]*3600 + partes[1]*60 + partes[2]
+                                  : partes[0]*60 + partes[1];
+  const pace = seg / dist;
+  const mm = Math.floor(pace / 60), ss = String(Math.round(pace % 60)).padStart(2, "0");
+  const kmh = (3600 / pace).toFixed(1).replace(".", ",");
+  out.textContent = `Pace: ${mm}:${ss}/km · ${kmh} km/h`;
+}
+
+async function iniciar(){
+  try{
+    const r = await fetch("corridas.json", {cache:"no-cache"});
+    if(!r.ok) throw new Error(r.status);
+    DADOS = await r.json();
+    DADOS.atualizadoTxt = formatarAtualizacao(r.headers.get("last-modified"));
+  }catch(e){
+    document.getElementById("lista").innerHTML =
+      '<div class="erro">Não consegui carregar o calendário agora.<br>Verifica a conexão e recarrega a página.</div>';
+    return;
+  }
+  const futuras = DADOS.corridas.filter(futura);
+  for(const c of DADOS.corridas) porSlug[slug(c)] = c;
+  lerURL();
+  const atualizado = DADOS.atualizadoTxt || ("em " + DADOS.atualizado.split("(")[0].trim());
+  document.getElementById("meta").innerHTML =
+    `<span class="pill"><b>${futuras.length}</b> provas no calendário</span>` +
+    `<span class="pill">Atualizado <b>${esc(atualizado)}</b></span>` +
+    "";
+  document.getElementById("rodape-meta").textContent =
+    `Atualizado ${atualizado}.`;
+
+  const urgentes = DADOS.corridas
+    .filter(c => { const d = diasAte(c.prazo_iso); return d !== null && d >= 0 && d <= 7; })
+    .sort((a,b) => a.prazo_iso.localeCompare(b.prazo_iso));
+  if(urgentes.length){
+    document.getElementById("alertas").hidden = false;
+    document.getElementById("alertas-lista").innerHTML = urgentes.map(c => {
+      const d = diasAte(c.prazo_iso);
+      const quando = d === 0 ? "fecha hoje" : d === 1 ? "fecha amanhã" : `fecha em ${d} dias`;
+      const nome = c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.nome)}</a>` : esc(c.nome);
+      return `<div class="alerta-item"><span class="nome">${nome}</span><span class="quando">${quando} · ${esc(c.prazo)}</span></div>`;
+    }).join("");
+  }
+
+  const tipos = ["Todas", ...new Set(futuras.map(c => c.tipo))];
+  montarChips(document.getElementById("chips-tipo"),
+    tipos.map(t => ({valor:t, rotulo:t})), filtroTipo, v => filtroTipo = v);
+  const meses = [...new Map(futuras.map(c => [`${c.ano}-${c.mes}`, c])).values()];
+  montarChips(document.getElementById("chips-mes"),
+    [{valor:"Todos", rotulo:"Todos os meses"},
+     ...meses.map(c => ({valor:`${c.ano}-${c.mes}`, rotulo:`${MESES_CURTO[c.mes-1]}/${String(c.ano).slice(2)}`}))],
+    filtroMes, v => filtroMes = v);
+
+  document.getElementById("cont-todas").textContent = futuras.length + " provas";
+  const nAbertas = DADOS.corridas.filter(inscricaoAberta).length;
+  document.getElementById("cont-abertas").textContent = nAbertas + (nAbertas === 1 ? " prova" : " provas");
+  const nFechando = DADOS.corridas.filter(fechandoEm7).length;
+  document.getElementById("cont-fechando").textContent = nFechando + (nFechando === 1 ? " prova" : " provas");
+  document.querySelectorAll(".aba").forEach(x => x.setAttribute("aria-selected", x.dataset.aba === aba));
+  document.querySelectorAll(".aba").forEach(b => b.addEventListener("click", () => {
+    aba = b.dataset.aba;
+    document.querySelectorAll(".aba").forEach(x => x.setAttribute("aria-selected", x === b));
+    render();
+  }));
+
+  document.getElementById("busca").value = busca;
+  document.getElementById("busca").addEventListener("input", e => { busca = e.target.value; render(); });
+
+  const cidades = [...new Set(futuras.map(c => c.cidade).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  document.getElementById("filtro-cidade").innerHTML =
+    '<option value="">Todas as cidades</option>' +
+    cidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  garantirOpcaoCidade(filtroCidade);
+  document.getElementById("filtro-distancia").value = filtroDistancia;
+  document.getElementById("ordenar").value = ordenarPor;
+  if(filtroTipo !== "Todas" || filtroMes !== "Todos" || filtroDistancia || filtroCidade || ordenarPor !== "data"){
+    document.getElementById("filtros-extra").classList.add("aberto");
+    const bf = document.getElementById("btn-filtros"); bf.setAttribute("aria-expanded", true); bf.textContent = "Fechar";
+  }
+  document.getElementById("filtro-cidade").addEventListener("change", e => { filtroCidade = e.target.value; render(); });
+  document.getElementById("filtro-distancia").addEventListener("change", e => { filtroDistancia = e.target.value; render(); });
+  document.getElementById("ordenar").addEventListener("change", e => {
+    if(e.target.value === "perto" && !minhaPos){ pedirLocalizacao(e.target); return; }
+    ordenarPor = e.target.value; render();
+  });
+  document.getElementById("btn-mapa").addEventListener("click", alternarMapa);
+  document.getElementById("btn-compartilhar-site").addEventListener("click", async () => {
+    const texto = "🏃 Corre ES — todas as corridas do Espírito Santo num lugar só: data, cidade, distâncias, valor e prazo de inscrição.\nhttps://corridas-es.vercel.app";
+    if(navigator.share){ try{ await navigator.share({title: "Corre ES", text: texto}); return; }catch(e){} }
+    window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+  });
+  document.getElementById("btn-filtros").addEventListener("click", (e) => {
+    const extra = document.getElementById("filtros-extra");
+    const aberto = extra.classList.toggle("aberto");
+    e.currentTarget.setAttribute("aria-expanded", aberto);
+    e.currentTarget.textContent = aberto ? "Fechar" : "Filtros";
+  });
+  document.getElementById("pace-dist").addEventListener("input", calcularPace);
+  document.getElementById("pace-tempo").addEventListener("input", calcularPace);
+  document.getElementById("plano-prova").addEventListener("change", calcularPlano);
+  document.getElementById("plano-nivel").addEventListener("change", calcularPlano);
+  atualizarContadores();
+  montarPlano();
+
+  document.getElementById("btn-notificacoes").addEventListener("click", async () => {
+    const out = document.getElementById("lembrete-resultado");
+    if(!("Notification" in window)){ out.textContent = "Este navegador não suporta avisos."; return; }
+    const perm = await Notification.requestPermission();
+    if(perm !== "granted"){ out.textContent = "Avisos não autorizados no navegador."; return; }
+    const urgentes = DADOS.corridas.filter(c => favoritas.has(chaveFav(c)) && fechandoEm7(c));
+    out.textContent = urgentes.length
+      ? `${urgentes.length} favorita(s) fechando em até 7 dias — aviso enviado.`
+      : "Avisos ativados. Nenhuma favorita fechando nos próximos 7 dias.";
+    for(const c of urgentes) await avisar("Inscrição fechando: " + c.nome, `Fecha em ${c.prazo} · ${c.cidade}/ES`);
+    localStorage.setItem("corridas-es-avisos", "1");
+  });
+  document.getElementById("btn-copiar-favoritas").addEventListener("click", async () => {
+    const out = document.getElementById("lembrete-resultado");
+    const favs = DADOS.corridas.filter(c => favoritas.has(chaveFav(c)));
+    if(!favs.length){ out.textContent = "Marque favoritas com ★ primeiro."; return; }
+    const texto = "🏃 Minhas corridas favoritas no Corre ES (https://corridas-es.vercel.app):\n" +
+      favs.map(c => `- ${c.nome} (${c.data_txt}, ${c.cidade})`).join("\n");
+    try{ await navigator.clipboard.writeText(texto); out.textContent = "Lista copiada. É só colar no WhatsApp."; }
+    catch(e){ out.textContent = texto; }
+  });
+  if(localStorage.getItem("corridas-es-avisos") === "1" && "Notification" in window && Notification.permission === "granted"
+     && localStorage.getItem("corridas-es-avisos-dia") !== isoLocal()){
+    localStorage.setItem("corridas-es-avisos-dia", isoLocal());
+    for(const c of DADOS.corridas.filter(c => favoritas.has(chaveFav(c)) && fechandoEm7(c)))
+      avisar("Inscrição fechando: " + c.nome, `Fecha em ${c.prazo} · ${c.cidade}/ES`);
+  }
+
+  render();
+  publicarDadosEstruturados();
+  verificarNovidades();
+  // link direto para uma prova: #p-nome-da-prova-data
+  if(location.hash.startsWith("#p-")){
+    const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(alvo){ alvo.classList.add("destaque"); setTimeout(() => alvo.scrollIntoView({block: "center"}), 50); }
+  }
+}
+
+function verificarNovidades(){
+  const CHAVE = "corre-es-vistas";
+  const assinatura = c => [c.nome, c.data, c.valor || "", c.prazo || ""].join("|");
+  const atuais = DADOS.corridas.map(c =>
+    ({nome: c.nome, data: c.data, valor: c.valor || "", prazo: c.prazo || ""}));
+  let anteriores = null;
+  try{ anteriores = JSON.parse(localStorage.getItem(CHAVE) || "null"); }catch(e){}
+  const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(atuais));
+  if(!anteriores){ salvar(); return; }  // primeira visita: só registra a base
+  // Formato antigo: objeto {"nome|data": "nome|data|valor|prazo"}.
+  if(!Array.isArray(anteriores)){
+    anteriores = Object.values(anteriores).map(sig => {
+      const [nome, data, valor, prazo] = String(sig).split("|");
+      return {nome, data, valor: valor || "", prazo: prazo || ""};
+    });
+  }
+  // Casa cada prova atual com a anterior de mesmo nome (preferindo a
+  // mesma data, para etapas homônimas), para prova que muda de data
+  // aparecer como "mudou", e não como prova nova.
+  const restantes = [...anteriores];
+  const novas = [], mudaram = [];
+  for(const c of DADOS.corridas){
+    let i = restantes.findIndex(a => a.nome === c.nome && a.data === c.data);
+    if(i < 0) i = restantes.findIndex(a => a.nome === c.nome);
+    if(i < 0){ novas.push(c); continue; }
+    const [ant] = restantes.splice(i, 1);
+    if(assinatura(ant) !== assinatura(c)) mudaram.push(c);
+  }
+  const total = novas.length + mudaram.length;
+  if(!total){ salvar(); return; }
+  if(navigator.setAppBadge) navigator.setAppBadge(total).catch(() => {});
+  const item = (c, rotulo) =>
+    `<div class="novidade-item"><span class="nome">${esc(c.nome)}</span>` +
+    `<span class="quando">${rotulo} · ${esc(c.data_txt)}</span></div>`;
+  document.getElementById("novidades-lista").innerHTML =
+    novas.slice(0, 8).map(c => item(c, "nova")).join("") +
+    mudaram.slice(0, 8).map(c => item(c, "mudou")).join("") +
+    (total > 16 ? `<div class="novidade-item"><span class="nome">…e mais ${total - 16}</span></div>` : "");
+  document.getElementById("novidades-sub").textContent =
+    `${novas.length} prova(s) nova(s) e ${mudaram.length} com mudança de data, valor ou prazo.`;
+  document.getElementById("novidades").hidden = false;
+  const fechar = () => {
+    document.getElementById("novidades").hidden = true;
+    salvar();
+    if(navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  };
+  document.getElementById("btn-novidades-fechar").addEventListener("click", fechar);
+  document.getElementById("btn-novidades-ver").addEventListener("click", () => {
+    fechar();
+    const primeira = novas[0] || mudaram[0];
+    if(primeira){
+      const buscaEl = document.getElementById("busca");
+      buscaEl.value = primeira.nome;
+      busca = primeira.nome;
+      aba = "todas";
+      document.querySelectorAll(".aba").forEach(a =>
+        a.setAttribute("aria-selected", a.dataset.aba === "todas"));
+      render();
+      document.getElementById("lista").scrollIntoView({behavior: "smooth"});
+    }
+  });
+}
+
+iniciar();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
