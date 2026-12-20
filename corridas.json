@@ -2,113 +2,6 @@
   "atualizado": "20/12/2026",
   "corridas": [
     {
-      "nome": "1ª Corrida Oficial do Vitória Futebol Clube",
-      "data": "2026-12-20",
-      "data_txt": "20/12",
-      "ano": 2026,
-      "mes": 12,
-      "cidade": "Vitória",
-      "hora": "6h",
-      "distancias": [
-        "6 km"
-      ],
-      "valor": "R$ 99,90",
-      "prazo": "18/12/2026",
-      "prazo_iso": "2026-12-18",
-      "link": "https://www.ticketsports.com.br/e/1%C2%AA+CORRIDA+OFICIAL+DO+VIT%C3%93RIA+FUTEBOL+CLUBE-88894",
-      "tipo": "Rua",
-      "confirmar": false,
-      "prevista": false,
-      "esgotada": false,
-      "aberta_sem_prazo": true
-    },
-    {
-      "nome": "1ª Corrida Rústica de Santa Leopoldina",
-      "data": "2026-12-20",
-      "data_txt": "20/12",
-      "ano": 2026,
-      "mes": 12,
-      "cidade": "Santa Leopoldina",
-      "hora": "7h",
-      "distancias": [
-        "5 km",
-        "10 km"
-      ],
-      "valor": "Gratuito (confirmar)",
-      "prazo": "",
-      "prazo_iso": null,
-      "link": "https://fleventosvix.com.br/evento.php?id=62",
-      "tipo": "Rua",
-      "confirmar": true,
-      "prevista": false,
-      "esgotada": false,
-      "aberta_sem_prazo": false
-    },
-    {
-      "nome": "1ª Corrida de Vila Valério",
-      "data": "2026-12-20",
-      "data_txt": "20/12",
-      "ano": 2026,
-      "mes": 12,
-      "cidade": "Vila Valério",
-      "hora": "",
-      "distancias": [
-        "6 km"
-      ],
-      "valor": "",
-      "prazo": "",
-      "prazo_iso": null,
-      "link": "",
-      "tipo": "Rua",
-      "confirmar": false,
-      "prevista": false,
-      "esgotada": false,
-      "aberta_sem_prazo": false
-    },
-    {
-      "nome": "Circuito das Estações Verão",
-      "data": "2026-12-20",
-      "data_txt": "20/12",
-      "ano": 2026,
-      "mes": 12,
-      "cidade": "Vitória",
-      "hora": "",
-      "distancias": [
-        "5 km",
-        "10 km"
-      ],
-      "valor": "",
-      "prazo": "",
-      "prazo_iso": null,
-      "link": "",
-      "tipo": "Rua",
-      "confirmar": false,
-      "prevista": false,
-      "esgotada": false,
-      "aberta_sem_prazo": false
-    },
-    {
-      "nome": "Treinão de Verão",
-      "data": "2026-12-20",
-      "data_txt": "20/12",
-      "ano": 2026,
-      "mes": 12,
-      "cidade": "Jerônimo Monteiro",
-      "hora": "",
-      "distancias": [
-        "5 km"
-      ],
-      "valor": "",
-      "prazo": "",
-      "prazo_iso": null,
-      "link": "",
-      "tipo": "Treinão",
-      "confirmar": false,
-      "prevista": false,
-      "esgotada": false,
-      "aberta_sem_prazo": false
-    },
-    {
       "nome": "Sunset Run",
       "data": "2026-12-27",
       "data_txt": "27/12",
@@ -499,9 +392,9 @@
         "5 km"
       ],
       "valor": "R$ 80,00",
-      "prazo": "",
-      "prazo_iso": null,
-      "link": "https://worldracecalendar.com/event/regiao-5-vila-velha-corrida-das-estacoes-etapa-verao/",
+      "prazo": "10/01/2027",
+      "prazo_iso": "2027-01-10",
+      "link": "https://corridasnarua.com.br/corrida/corrida-das-estacoes-etapa-verao-vila-velha-2027/",
       "tipo": "Rua",
       "confirmar": true,
       "prevista": false,
@@ -1571,6 +1464,27 @@
       "tipo": "Rua",
       "confirmar": false,
       "prevista": true,
+      "esgotada": false,
+      "aberta_sem_prazo": false
+    },
+    {
+      "nome": "Fun Collor Run",
+      "data": "2027-10-10",
+      "data_txt": "10/10",
+      "ano": 2027,
+      "mes": 10,
+      "cidade": "cidade de 2027 a confirmar",
+      "hora": "",
+      "distancias": [
+        "5 km"
+      ],
+      "valor": "",
+      "prazo": "",
+      "prazo_iso": null,
+      "link": "",
+      "tipo": "Rua",
+      "confirmar": true,
+      "prevista": false,
       "esgotada": false,
       "aberta_sem_prazo": false
     },
