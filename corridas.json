@@ -10,10 +10,10 @@
    "cidade": "Vitória",
    "hora": "",
    "distancias": [],
-   "valor": "",
+   "valor": "R$ 30,00",
    "prazo": "",
    "prazo_iso": null,
-   "link": "",
+   "link": "https://www.boracorrerbrasil.com.br/es/vitoria/corrida/sunset-run-2026-12-27?utm_source=site&utm_medium=landing&utm_campaign=estado",
    "tipo": "Rua",
    "confirmar": true,
    "prevista": false,
@@ -73,12 +73,12 @@
    "distancias": [
     "2 km"
    ],
-   "valor": "",
-   "prazo": "",
-   "prazo_iso": null,
-   "link": "",
+   "valor": "R$ 10,00",
+   "prazo": "05/01/2027",
+   "prazo_iso": "2027-01-05",
+   "link": "https://danisevoucorrer.com.br/events/corridinha-kids-rock-running-obstacle-race-guarapari-es/",
    "tipo": "Obstáculos",
-   "confirmar": false,
+   "confirmar": true,
    "prevista": false,
    "esgotada": false,
    "aberta_sem_prazo": false
@@ -754,6 +754,7 @@
    "cidade": "Linhares",
    "hora": "",
    "distancias": [
+    "1 km",
     "6 km"
    ],
    "valor": "",
@@ -836,20 +837,20 @@
    "aberta_sem_prazo": false
   },
   {
-   "nome": "Corrida 58 Anos GAE",
+   "nome": "Corrida GAE 2027",
    "data": "2027-03-14",
    "data_txt": "14/03",
    "ano": 2027,
    "mes": 3,
    "cidade": "Vila Velha",
-   "hora": "",
+   "hora": "7h",
    "distancias": [
     "7 km"
    ],
-   "valor": "",
-   "prazo": "",
-   "prazo_iso": null,
-   "link": "",
+   "valor": "R$ 99,00",
+   "prazo": "10/03/2027",
+   "prazo_iso": "2027-03-10",
+   "link": "https://runff.com.br/evento/455",
    "tipo": "Rua",
    "confirmar": true,
    "prevista": false,
@@ -1125,12 +1126,12 @@
     "6 km",
     "10 km"
    ],
-   "valor": "",
-   "prazo": "",
-   "prazo_iso": null,
+   "valor": "R$ 90,00",
+   "prazo": "05/05/2027",
+   "prazo_iso": "2027-05-05",
    "link": "",
    "tipo": "Rua",
-   "confirmar": false,
+   "confirmar": true,
    "prevista": false,
    "esgotada": false,
    "aberta_sem_prazo": false
@@ -1169,12 +1170,12 @@
     "5 km",
     "10 km"
    ],
-   "valor": "",
-   "prazo": "",
-   "prazo_iso": null,
+   "valor": "R$ 129,90",
+   "prazo": "15/05/2027",
+   "prazo_iso": "2027-05-15",
    "link": "",
    "tipo": "Rua",
-   "confirmar": false,
+   "confirmar": true,
    "prevista": false,
    "esgotada": false,
    "aberta_sem_prazo": false
@@ -1260,6 +1261,28 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Circuito das Estações – Vitória – Inverno",
+   "data": "2027-06-27",
+   "data_txt": "27/06",
+   "ano": 2027,
+   "mes": 6,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "Uprise Brasil Mega Maratona",
    "data": "2027-07-03",
    "data_txt": "03/07",
@@ -1305,6 +1328,30 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Corrida GP Brasil – Espírito Santo",
+   "data": "2027-07-04",
+   "data_txt": "04/07",
+   "ano": 2027,
+   "mes": 7,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "3 km",
+    "5 km",
+    "10 km",
+    "15 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "https://running.life/pt/event/corrida-gp-brasil-espirito-santo",
+   "tipo": "Rua",
+   "confirmar": true,
+   "prevista": false,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "Região 5 Vila Velha – Corrida das Estações",
    "data": "2027-07-13",
    "data_txt": "13/07",
@@ -1322,6 +1369,51 @@
    "tipo": "Rua",
    "confirmar": true,
    "prevista": false,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida da Estiva",
+   "data": "2027-07-18",
+   "data_txt": "18/07",
+   "ano": 2027,
+   "mes": 7,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "3 km",
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Live Run XP – Vitória",
+   "data": "2027-07-18",
+   "data_txt": "18/07",
+   "ano": 2027,
+   "mes": 7,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
    "esgotada": false,
    "aberta_sem_prazo": false
   },
@@ -1345,6 +1437,28 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Corrida do SESI – Etapa Vila Velha",
+   "data": "2027-07-25",
+   "data_txt": "25/07",
+   "ano": 2027,
+   "mes": 7,
+   "cidade": "Vila Velha",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "Itabira Run",
    "data": "2027-07-25",
    "data_txt": "25/07",
@@ -1353,6 +1467,7 @@
    "cidade": "Cachoeiro de Itapemirim",
    "hora": "",
    "distancias": [
+    "2 km",
     "6 km"
    ],
    "valor": "",
@@ -1360,6 +1475,137 @@
    "prazo_iso": null,
    "link": "",
    "tipo": "Trail",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida Supermercados BH – Etapa Espírito Santo",
+   "data": "2027-08-01",
+   "data_txt": "01/08",
+   "ano": 2027,
+   "mes": 8,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "6 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Circuito de Corridas Move On – Etapa Shopping Praia da Costa",
+   "data": "2027-08-15",
+   "data_txt": "15/08",
+   "ano": 2027,
+   "mes": 8,
+   "cidade": "Vila Velha",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida do Soldado ASPRA – Vitória",
+   "data": "2027-08-15",
+   "data_txt": "15/08",
+   "ano": 2027,
+   "mes": 8,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida Solidária Live – Vila Velha",
+   "data": "2027-08-21",
+   "data_txt": "21/08",
+   "ano": 2027,
+   "mes": 8,
+   "cidade": "Vila Velha",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Circuito das Estações – Vitória – Primavera",
+   "data": "2027-08-22",
+   "data_txt": "22/08",
+   "ano": 2027,
+   "mes": 8,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida dos Metalúrgicos",
+   "data": "2027-08-22",
+   "data_txt": "22/08",
+   "ano": 2027,
+   "mes": 8,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
    "confirmar": false,
    "prevista": true,
    "esgotada": false,
@@ -1491,6 +1737,28 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Corrida do Rio Branco – Vitória",
+   "data": "2027-09-12",
+   "data_txt": "12/09",
+   "ano": 2027,
+   "mes": 9,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "Ita Night Run",
    "data": "2027-09-18",
    "data_txt": "18/09",
@@ -1529,6 +1797,28 @@
    "prazo_iso": null,
    "link": "",
    "tipo": "Trail",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida e Caminhada Vports",
+   "data": "2027-09-19",
+   "data_txt": "19/09",
+   "ano": 2027,
+   "mes": 9,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
    "confirmar": false,
    "prevista": true,
    "esgotada": false,
@@ -1586,6 +1876,28 @@
    "hora": "6h30",
    "distancias": [
     "16,1 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida e Caminhada Caminho da Fé",
+   "data": "2027-10-10",
+   "data_txt": "10/10",
+   "ano": 2027,
+   "mes": 10,
+   "cidade": "Serra",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
    ],
    "valor": "",
    "prazo": "",
