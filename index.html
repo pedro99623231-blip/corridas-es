@@ -85,6 +85,7 @@ h1{font-size:clamp(34px,9vw,48px); line-height:1.02; margin:2px 0 0; letter-spac
 .chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
 .chip:focus-visible, .btn:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .mes{margin:28px 0 4px; display:flex; align-items:baseline; gap:10px}
+.aviso-novas{margin:16px 0 4px; padding:12px 14px; border:1px solid #1f4a30; border-radius:12px; background:#0d1a12; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:14px}
 .mes h2{font-size:20px; margin:0; letter-spacing:-.01em}
 .mes span{color:var(--faint); font-size:13px; font-variant-numeric:tabular-nums}
 .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
@@ -287,6 +288,8 @@ const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","ag
 const MESES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 let DADOS = null, filtroTipo = "Todas", filtroMes = "Todos", busca = "";
 let filtroDistancia = "", filtroCidade = "", filtroSituacao = "", ordenarPor = "data";
+// provas novas/alteradas mostradas pelo botão "Ver provas novas" (null = lista normal)
+let filtroNovas = null;
 let ultimasVisiveis = [], minhaPos = null, porSlug = {};
 const chaveFav = c => c.nome + "|" + c.data;
 let favoritas = new Set(JSON.parse(localStorage.getItem("corridas-es-favoritas") || "[]"));
@@ -451,6 +454,7 @@ function render(){
   if(!DADOS) return;
   const q = norm(busca);
   const visiveis = DADOS.corridas.filter(c => {
+    if(filtroNovas) return filtroNovas.has(c.nome + "|" + c.data);
     if(!futura(c)) return false;
     if(filtroSituacao === "favoritas"){ if(!favoritas.has(chaveFav(c))) return false; }
     else if(filtroSituacao){
@@ -496,6 +500,10 @@ function render(){
     return;
   }
   let html = "", chaveAtual = "";
+  if(filtroNovas){
+    html += `<div class="aviso-novas"><span>Mostrando só ${visiveis.length === 1 ? "a prova nova ou alterada" : `as ${visiveis.length} provas novas ou alteradas`}.</span>` +
+      `<button class="btn btn-secundario" id="btn-sair-novas" type="button">Ver todas as provas</button></div>`;
+  }
   // agrupar por mês só faz sentido na ordem por data; nas outras ordens
   // os meses se repetiriam
   const agrupar = ordenarPor === "data";
@@ -513,6 +521,8 @@ function render(){
     html += cartao(c);
   }
   lista.innerHTML = html;
+  const sairNovas = document.getElementById("btn-sair-novas");
+  if(sairNovas) sairNovas.addEventListener("click", () => { filtroNovas = null; render(); rolarParaLista(); });
   lista.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.fav;
     favoritas.has(k) ? favoritas.delete(k) : favoritas.add(k);
@@ -908,6 +918,12 @@ async function iniciar(){
       avisar("Inscrição fechando: " + c.nome, `Fecha em ${c.prazo} · ${c.cidade}/ES`);
   }
 
+  // mexer na busca ou em qualquer filtro sai do modo "provas novas"
+  const sairDoModoNovas = () => { filtroNovas = null; };
+  document.querySelector(".controles").addEventListener("input", sairDoModoNovas, true);
+  document.querySelector(".controles").addEventListener("change", sairDoModoNovas, true);
+  document.querySelector(".controles").addEventListener("click", e => { if(e.target.closest(".chip")) sairDoModoNovas(); }, true);
+
   render();
   publicarDadosEstruturados();
   verificarNovidades();
@@ -968,6 +984,21 @@ function conectarPresenca(){
   }catch(e){}
 }
 
+// rola até o começo da lista descontando a barra de busca fixa no topo
+function rolarParaLista(){
+  requestAnimationFrame(() => {
+    const lista = document.getElementById("lista");
+    const fixa = document.querySelector(".controles");
+    const alturaFixa = fixa && getComputedStyle(fixa).position === "sticky" ? fixa.offsetHeight : 0;
+    const topo = lista.getBoundingClientRect().top + window.scrollY - alturaFixa - 12;
+    window.scrollTo({top: Math.max(0, topo), behavior: "smooth"});
+  });
+}
+function fecharPainelFiltros(){
+  const btn = document.getElementById("btn-filtros");
+  if(btn && btn.getAttribute("aria-expanded") === "true") btn.click();
+}
+
 function verificarNovidades(){
   const CHAVE = "corre-es-vistas";
   const assinatura = c => [c.nome, c.data, c.valor || "", c.prazo || ""].join("|");
@@ -1017,16 +1048,14 @@ function verificarNovidades(){
   document.getElementById("btn-novidades-fechar").addEventListener("click", fechar);
   document.getElementById("btn-novidades-ver").addEventListener("click", () => {
     fechar();
-    const primeira = novas[0] || mudaram[0];
-    if(primeira){
-      const buscaEl = document.getElementById("busca");
-      buscaEl.value = primeira.nome;
-      busca = primeira.nome;
-      filtroSituacao = "";
-      document.getElementById("filtro-situacao").value = "";
-      render();
-      document.getElementById("lista").scrollIntoView({behavior: "smooth"});
-    }
+    // mostra todas as novas e alteradas de uma vez, ignorando busca e
+    // filtros que poderiam escondê-las
+    filtroNovas = new Set([...novas, ...mudaram].map(c => c.nome + "|" + c.data));
+    busca = "";
+    document.getElementById("busca").value = "";
+    fecharPainelFiltros();
+    render();
+    rolarParaLista();
   });
 }
 
