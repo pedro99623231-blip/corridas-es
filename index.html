@@ -822,6 +822,7 @@ async function iniciar(){
   lerURL();
   const atualizado = DADOS.atualizadoTxt || ("em " + DADOS.atualizado.split("(")[0].trim());
   document.getElementById("meta").innerHTML =
+    `<span class="pill" id="pill-online" title="Pessoas com o Corre ES aberto agora"><span class="dot"></span><b id="online-n">1</b>&nbsp;online agora</span>` +
     `<span class="pill"><b>${futuras.length}</b> provas no calendário</span>` +
     `<span class="pill">Atualizado <b>${esc(atualizado)}</b></span>` +
     "";
@@ -934,11 +935,61 @@ async function iniciar(){
   render();
   publicarDadosEstruturados();
   verificarNovidades();
+  // o contador entra depois que a lista já apareceu, para não atrasar a página
+  setTimeout(iniciarPresenca, 1500);
   // link direto para uma prova: #p-nome-da-prova-data
   if(location.hash.startsWith("#p-")){
     const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if(alvo){ alvo.classList.add("destaque"); setTimeout(() => alvo.scrollIntoView({block: "center"}), 50); }
   }
+}
+
+// Contador "online agora": cada aba aberta avisa a cada 12 s num canal MQTT
+// público; quem some por mais de 35 s sai da conta. Só aceita ids no formato
+// gerado pelo próprio app e limita o total, para mensagens de fora não
+// inflarem o número. A biblioteca só é baixada depois que a página carregou.
+function iniciarPresenca(){
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
+  s.onload = conectarPresenca;
+  s.onerror = () => { const p = document.getElementById("pill-online"); if(p) p.hidden = true; };
+  document.head.appendChild(s);
+}
+function conectarPresenca(){
+  if(!window.mqtt) return;
+  const meuId = Math.random().toString(36).slice(2, 10);
+  const vistos = new Map();
+  const topico = "corre-es-app/presenca/v2/";
+  const atualizar = () => {
+    const agora = Date.now();
+    for(const [id, t] of vistos) if(agora - t > 35000) vistos.delete(id);
+    if(!document.hidden) vistos.set(meuId, agora);
+    const el = document.getElementById("online-n");
+    if(el) el.textContent = Math.max(1, vistos.size);
+  };
+  try{
+    const cliente = mqtt.connect("wss://broker.hivemq.com:8884/mqtt",
+      {clientId: "corre-es-" + meuId, clean: true, connectTimeout: 8000, reconnectPeriod: 5000});
+    let timers = false;
+    // aba escondida não conta como pessoa online
+    const bater = () => { if(!document.hidden) cliente.publish(topico + meuId, "1"); atualizar(); };
+    cliente.on("connect", () => {
+      cliente.subscribe(topico + "+");
+      bater();
+      if(!timers){
+        timers = true;
+        setInterval(bater, 12000);
+        setInterval(atualizar, 5000);
+        document.addEventListener("visibilitychange", bater);
+      }
+    });
+    cliente.on("message", t => {
+      const id = t.slice(topico.length);
+      if(/^[a-z0-9]{4,10}$/.test(id) && (vistos.has(id) || vistos.size < 500)) vistos.set(id, Date.now());
+      atualizar();
+    });
+    cliente.on("error", () => {});
+  }catch(e){}
 }
 
 function verificarNovidades(){
