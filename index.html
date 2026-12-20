@@ -227,6 +227,15 @@ details.cal > summary::-webkit-details-marker{display:none}
         <option value="ultra">Acima de 21 km</option>
       </select>
       <select id="filtro-cidade" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select>
+      <select id="filtro-situacao" aria-label="Filtrar por situação da inscrição">
+        <option value="">Todas as situações</option>
+        <option value="abertas">Inscrições abertas</option>
+        <option value="fechando">Fechando em 7 dias</option>
+        <option value="encerradas">Inscrições encerradas</option>
+        <option value="esgotadas">Esgotadas</option>
+        <option value="em-breve">Ainda não abriram</option>
+        <option value="previstas">Previstas (não anunciadas)</option>
+      </select>
       <select id="ordenar" aria-label="Ordenar provas">
         <option value="data">Ordenar: data da prova</option>
         <option value="prazo">Ordenar: prazo de inscrição</option>
@@ -293,7 +302,7 @@ details.cal > summary::-webkit-details-marker{display:none}
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const MESES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 let DADOS = null, filtroTipo = "Todas", filtroMes = "Todos", busca = "", aba = "todas";
-let filtroDistancia = "", filtroCidade = "", ordenarPor = "data";
+let filtroDistancia = "", filtroCidade = "", filtroSituacao = "", ordenarPor = "data";
 let ultimasVisiveis = [], minhaPos = null, porSlug = {};
 const chaveFav = c => c.nome + "|" + c.data;
 let favoritas = new Set(JSON.parse(localStorage.getItem("corridas-es-favoritas") || "[]"));
@@ -437,6 +446,18 @@ function fechandoEm7(c){
   const d = diasAte(c.prazo_iso);
   return d !== null && d >= 0 && d <= 7;
 }
+// situação da inscrição para o filtro: abertas, fechando, encerradas,
+// esgotadas, em-breve (ainda não abriram) ou previstas
+function situacaoInscricao(c){
+  if(c.esgotada) return "esgotadas";
+  const dPrazo = diasAte(c.prazo_iso);
+  const dProva = diasAte(c.data);
+  if((dPrazo !== null && dPrazo < 0) || (dProva !== null && dProva <= 0)) return "encerradas";
+  if(fechandoEm7(c)) return "fechando";
+  if(inscricaoAberta(c)) return "abertas";
+  if(c.prevista) return "previstas";
+  return "em-breve";
+}
 
 function render(){
   const lista = document.getElementById("lista");
@@ -447,6 +468,12 @@ function render(){
     if(aba === "abertas" && !inscricaoAberta(c)) return false;
     if(aba === "fechando" && !fechandoEm7(c)) return false;
     if(aba === "minhas" && !favoritas.has(chaveFav(c))) return false;
+    if(filtroSituacao){
+      const s = situacaoInscricao(c);
+      // "abertas" inclui as que fecham em 7 dias; as demais são exatas
+      if(filtroSituacao === "abertas" ? !(s === "abertas" || s === "fechando")
+                                     : s !== filtroSituacao) return false;
+    }
     if(filtroCidade && c.cidade !== filtroCidade && !(c.cidade || "").includes(filtroCidade)) return false;
     if(filtroDistancia){
       const ds = (c.distancias || []).map(x => parseFloat(x.replace(",", ".")));
@@ -550,6 +577,7 @@ function salvarURL(){
   if(filtroMes !== "Todos") p.set("mes", filtroMes);
   if(filtroDistancia) p.set("dist", filtroDistancia);
   if(filtroCidade) p.set("cidade", filtroCidade);
+  if(filtroSituacao) p.set("situacao", filtroSituacao);
   if(ordenarPor === "prazo" || ordenarPor === "valor") p.set("ordem", ordenarPor);
   const q = p.toString();
   try{ history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash); }catch(e){}
@@ -562,6 +590,7 @@ function lerURL(){
   filtroMes = p.get("mes") || "Todos";
   filtroDistancia = ["curta","media","longa","ultra"].includes(p.get("dist")) ? p.get("dist") : "";
   filtroCidade = p.get("cidade") || "";
+  filtroSituacao = ["abertas","fechando","encerradas","esgotadas","em-breve","previstas"].includes(p.get("situacao")) ? p.get("situacao") : "";
   ordenarPor = ["prazo","valor"].includes(p.get("ordem")) ? p.get("ordem") : "data";
 }
 function garantirOpcaoCidade(cidade){
@@ -843,13 +872,15 @@ async function iniciar(){
     cidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
   garantirOpcaoCidade(filtroCidade);
   document.getElementById("filtro-distancia").value = filtroDistancia;
+  document.getElementById("filtro-situacao").value = filtroSituacao;
   document.getElementById("ordenar").value = ordenarPor;
-  if(filtroTipo !== "Todas" || filtroMes !== "Todos" || filtroDistancia || filtroCidade || ordenarPor !== "data"){
+  if(filtroTipo !== "Todas" || filtroMes !== "Todos" || filtroDistancia || filtroCidade || filtroSituacao || ordenarPor !== "data"){
     document.getElementById("filtros-extra").classList.add("aberto");
     const bf = document.getElementById("btn-filtros"); bf.setAttribute("aria-expanded", true); bf.textContent = "Fechar";
   }
   document.getElementById("filtro-cidade").addEventListener("change", e => { filtroCidade = e.target.value; render(); });
   document.getElementById("filtro-distancia").addEventListener("change", e => { filtroDistancia = e.target.value; render(); });
+  document.getElementById("filtro-situacao").addEventListener("change", e => { filtroSituacao = e.target.value; render(); });
   document.getElementById("ordenar").addEventListener("change", e => {
     if(e.target.value === "perto" && !minhaPos){ pedirLocalizacao(e.target); return; }
     ordenarPor = e.target.value; render();
