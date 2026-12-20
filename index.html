@@ -8,13 +8,14 @@
 <meta property="og:description" content="Todas as corridas do ES num lugar só: data, cidade, distâncias, valor e prazo de inscrição — atualizado a cada 2 horas.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://corridas-es.vercel.app">
-<meta property="og:image" content="https://corridas-es.vercel.app/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://corridas-es.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-title" content="Corre ES">
 <meta name="description" content="Todas as corridas de rua do Espírito Santo num lugar só: data, cidade, distâncias, valor e prazo de inscrição, incluindo provas previstas — atualizado a cada 2 horas.">
 <meta name="theme-color" content="#0b0f14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="emblema.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="canonical" href="https://corridas-es.vercel.app/">
 <style>
@@ -34,6 +35,8 @@ a{color:inherit}
 .wrap{max-width:880px; margin:0 auto; padding:0 16px calc(40px + env(safe-area-inset-bottom))}
 header{padding:calc(26px + env(safe-area-inset-top)) 0 6px; position:relative}
 .marca{display:flex; align-items:center; gap:14px}
+.logo-titulo{margin:0; line-height:0}
+.logo-titulo img{display:block; width:min(100%,340px); height:auto}
 .logo{flex:0 0 auto; width:58px; height:58px; border-radius:17px;
   background:linear-gradient(145deg,#1c2735,#10161f); border:1px solid var(--line);
   display:grid; place-items:center; box-shadow:var(--shadow)}
@@ -164,8 +167,7 @@ details.cal > summary::-webkit-details-marker{display:none}
   header{grid-area:topo; padding:40px 0 24px; border-bottom:1px solid var(--line); margin-bottom:24px;
     display:grid; grid-template-columns:auto 1fr; column-gap:48px; align-items:end}
   header .marca{grid-row:1 / span 2}
-  .logo{width:76px; height:76px; border-radius:22px}
-  h1{font-size:56px}
+  .logo-titulo img{width:400px}
   .sub{margin:0; max-width:70ch}
   .meta{margin:12px 0 0}
   .novidades{grid-area:novidades; margin:0 0 16px}
@@ -209,17 +211,7 @@ details.cal > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <header>
     <div class="marca">
-      <div class="logo" aria-hidden="true">
-        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-          <path d="M6 27a13 13 0 1 1 24 0" stroke="#ff7a1a" stroke-width="3.4" stroke-linecap="round"/>
-          <path d="M11.5 27a7.5 7.5 0 1 1 13 0" stroke="#eef3f8" stroke-width="3" stroke-linecap="round" opacity=".85"/>
-          <circle cx="18" cy="27" r="2.6" fill="#ff7a1a"/>
-        </svg>
-      </div>
-      <div>
-        <div class="eyebrow">Espírito Santo · ano todo</div>
-        <h1>Corre <span class="destaque">ES</span></h1>
-      </div>
+      <h1 class="logo-titulo"><img src="logo-fundo-escuro.svg" width="1700" height="720" alt="Corre ES — Corridas de rua, Espírito Santo"></h1>
     </div>
     <p class="sub">Todas as corridas capixabas num lugar só — data, cidade, distâncias, valor e prazo de inscrição, incluindo as previstas pelo histórico das edições anteriores. Atualizado a cada 2 horas, para você não perder prazo nem virada de lote.</p>
     <div class="meta" id="meta"></div>
