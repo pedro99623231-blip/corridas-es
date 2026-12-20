@@ -52,3 +52,34 @@ Regras para os dados:
   o `corridas.json` é público.
 - Links de agregadores, Instagram ou PDF aparecem como "Ver informações", não como
   "Inscrever-se".
+
+## Fontes de pesquisa
+
+Use estas fontes para achar provas novas e conferir datas, valores e vagas. O link que
+vai para o `corridas.json` é sempre o da página oficial de inscrição da prova, não o da
+notícia nem o do agregador.
+
+**Calendários e notícias (para descobrir provas)**
+- Folha Vitória, blog Corrida de Rua: https://www.folhavitoria.com.br/esportes/blogs/corridaderua/
+- A Gazeta, calendários mensais de corrida: https://www.agazeta.com.br/mais-esportes
+- ES Hoje, esportes: https://eshoje.com.br/esportes/
+- Tribuna Online (ES): https://tribunaonline.com.br
+- Notícias do governo do ES: https://www.es.gov.br/Noticias
+- Trail no ES: https://gotrail.run/calendario-trail-running/brasil/espirito-santo
+- Agregadores já usados: corridasbr.com.br e worldracecalendar.com
+
+**Plataformas de inscrição (para conferir valor, lote, prazo e vagas)**
+- Ticket Sports: https://www.ticketsports.com.br
+- Chiptiming: https://www.chiptiming.com.br
+- Minhas Inscrições: https://mi.minhasinscricoes.com.br
+- FL Eventos Vix: https://fleventosvix.com.br
+- Pace5: https://pace5.com.br
+- e-inscrição: https://e-inscricao.com
+- Le Billet: https://www.lebillet.com.br
+- Ticket Agora: https://www.ticketagora.com.br
+
+**Sites próprios de provas grandes**
+- Dez Milhas Garoto: https://www.dezmilhasgaroto.com.br
+- Maratona de Vitória: https://www.maratonadevitoria.com.br
+- Maratoninha Capixaba (infantil): https://maratoninhacapixaba.com.br
+- Circuito Sesc de Corridas: https://www.sesc-es.com.br
