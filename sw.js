@@ -1,4 +1,4 @@
-const CACHE = "corridas-es-v22";
+const CACHE = "corridas-es-v23";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([".", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "logo.svg"])).then(() => self.skipWaiting()));
 });

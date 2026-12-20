@@ -150,6 +150,7 @@ header{padding:22px 0 6px; position:relative}
 .btn:active{transform:scale(.97)}
 .btn-primario{background:var(--azul); color:#fff}
 .btn-secundario{background:var(--papel); border-color:var(--linha-forte); color:var(--tinta); cursor:pointer}
+.btn-encerrada{color:var(--tinta2); background:var(--nevoa)}
 .btn[aria-disabled="true"]{background:var(--nevoa); border-color:var(--linha); color:var(--apagado); cursor:default}
 details{margin-top:12px}
 summary{cursor:pointer; color:var(--tinta2); font-size:15px; font-weight:600; min-height:32px; display:flex; align-items:center}
@@ -462,7 +463,10 @@ function cartao(c){
   const encerrada = c.esgotada || (prazoDias !== null && prazoDias < 0) ||
     (provaDias !== null && provaDias <= 0);
   const botao = encerrada
-    ? `<span class="btn btn-secundario" aria-disabled="true">${c.esgotada ? "Esgotado" : "Inscrições encerradas"}</span>`
+    ? (c.link
+      // encerrada ou esgotada: ainda abre a página, para conferir lote extra, lista de espera ou resultado
+      ? `<a class="btn btn-secundario btn-encerrada" href="${esc(c.link)}" target="_blank" rel="noopener">${c.esgotada ? "Esgotado · ver página" : "Encerradas · ver página"}</a>`
+      : `<span class="btn btn-secundario" aria-disabled="true">${c.esgotada ? "Esgotado" : "Inscrições encerradas"}</span>`)
     : c.link
     ? (linkInformativo(c.link)
       ? `<a class="btn btn-secundario" href="${esc(c.link)}" target="_blank" rel="noopener">Ver informações</a>`
