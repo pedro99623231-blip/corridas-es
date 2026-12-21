@@ -2460,6 +2460,27 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Corrida Vila Araguaya",
+   "data": "2027-11-28",
+   "data_txt": "28/11",
+   "ano": 2027,
+   "mes": 11,
+   "cidade": "Marechal Floriano",
+   "hora": "",
+   "distancias": [
+    "6 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "Iriri Night Run",
    "data": "2027-12-04",
    "data_txt": "04/12",
