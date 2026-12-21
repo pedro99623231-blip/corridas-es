@@ -362,27 +362,6 @@
    "aberta_sem_prazo": true
   },
   {
-   "nome": "Região 5 Corrida das Estações",
-   "data": "2027-01-17",
-   "data_txt": "17/01",
-   "ano": 2027,
-   "mes": 1,
-   "cidade": "Vila Velha",
-   "hora": "7h",
-   "distancias": [
-    "5 km"
-   ],
-   "valor": "R$ 80,00",
-   "prazo": "10/01/2027",
-   "prazo_iso": "2027-01-10",
-   "link": "https://corridasnarua.com.br/corrida/corrida-das-estacoes-etapa-verao-vila-velha-2027/",
-   "tipo": "Rua",
-   "confirmar": true,
-   "prevista": false,
-   "esgotada": false,
-   "aberta_sem_prazo": false
-  },
-  {
    "nome": "12ª Corrida de Marataízes e Corridinha de Marataízes",
    "data": "2027-01-23",
    "data_txt": "23/01",
@@ -912,6 +891,27 @@
    "link": "https://www.instagram.com/p/DhB0-1psKYe/",
    "tipo": "Trail",
    "confirmar": true,
+   "prevista": false,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Região 5 Corrida das Estações",
+   "data": "2027-03-20",
+   "data_txt": "20/03",
+   "ano": 2027,
+   "mes": 3,
+   "cidade": "Vila Velha",
+   "hora": "7h",
+   "distancias": [
+    "5 km"
+   ],
+   "valor": "R$ 80,00",
+   "prazo": "13/03/2027",
+   "prazo_iso": "2027-03-13",
+   "link": "https://www.movnow.com.br/eventos/422-regiao-5-vila-velha-corrida-das-estacoes-etapa-verao",
+   "tipo": "Rua",
+   "confirmar": false,
    "prevista": false,
    "esgotada": false,
    "aberta_sem_prazo": false
