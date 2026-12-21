@@ -1972,6 +1972,29 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Corrida Extrabom – Serra",
+   "data": "2027-10-10",
+   "data_txt": "10/10",
+   "ano": 2027,
+   "mes": 10,
+   "cidade": "Serra",
+   "hora": "",
+   "distancias": [
+    "2,5 km",
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "Circuito Colina Park",
    "data": "2027-10-11",
    "data_txt": "11/10",
