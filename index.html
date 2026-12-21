@@ -58,9 +58,6 @@ header{padding:22px 0 6px; position:relative}
 .pill{display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border:1px solid var(--linha);
   border-radius:999px; background:var(--nevoa); color:var(--tinta2); font-size:14px; font-variant-numeric:tabular-nums}
 .pill b{color:var(--tinta); font-weight:600}
-.pill .dot{width:8px; height:8px; border-radius:50%; background:var(--ok); display:inline-block;
-  box-shadow:0 0 0 0 rgba(21,128,61,.45); animation:pulso 2s infinite}
-@keyframes pulso{70%{box-shadow:0 0 0 7px rgba(21,128,61,0)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
 
 /* avisos do topo */
 .novidades{margin:18px 0 6px; background:var(--azul-claro); border:1px solid #a9d8f3; border-left:5px solid var(--azul-es);
@@ -919,7 +916,6 @@ async function iniciar(){
   lerURL();
   const atualizado = DADOS.atualizadoTxt || ("em " + DADOS.atualizado.split("(")[0].trim());
   document.getElementById("meta").innerHTML =
-    `<span class="pill" id="pill-online" title="Pessoas com o Corre ES aberto agora"><span class="dot"></span><b id="online-n">1</b>&nbsp;online agora</span>` +
     `<span class="pill"><b>${futuras.length}</b> provas no calendário</span>` +
     `<span class="pill">Atualizado <b>${esc(atualizado)}</b></span>` +
     "";
@@ -1027,69 +1023,11 @@ async function iniciar(){
   render();
   publicarDadosEstruturados();
   verificarNovidades();
-  // o contador entra depois que a lista já apareceu, para não atrasar a página
-  setTimeout(iniciarPresenca, 1500);
   // link direto para uma prova: #p-nome-da-prova-data
   if(location.hash.startsWith("#p-")){
     const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if(alvo){ alvo.classList.add("destaque"); setTimeout(() => alvo.scrollIntoView({block: "center"}), 50); }
   }
-}
-
-// Contador "online agora": cada aba aberta avisa a cada 12 s num canal MQTT
-// público; quem some por mais de 35 s sai da conta. Só aceita ids no formato
-// gerado pelo próprio app, só conta quem mandou ao menos 2 sinais e limita o
-// total, para mensagens de fora não inflarem o número. A biblioteca só é
-// baixada depois que a página carregou.
-function iniciarPresenca(){
-  const s = document.createElement("script");
-  s.src = "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
-  s.integrity = "sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W"; s.crossOrigin = "anonymous";
-  s.onload = conectarPresenca;
-  s.onerror = () => { const p = document.getElementById("pill-online"); if(p) p.hidden = true; };
-  document.head.appendChild(s);
-}
-function conectarPresenca(){
-  if(!window.mqtt) return;
-  const meuId = Math.random().toString(36).slice(2, 10);
-  const vistos = new Map(), sinais = new Map();
-  const topico = "corre-es-app/presenca/v2/";
-  const atualizar = () => {
-    const agora = Date.now();
-    for(const [id, t] of vistos) if(agora - t > 35000){ vistos.delete(id); sinais.delete(id); }
-    for(const [id, x] of sinais) if(!vistos.has(id) && agora - x.t > 35000) sinais.delete(id);
-    if(!document.hidden) vistos.set(meuId, agora);
-    const el = document.getElementById("online-n");
-    if(el) el.textContent = Math.max(1, vistos.size);
-  };
-  try{
-    const cliente = mqtt.connect("wss://broker.hivemq.com:8884/mqtt",
-      {clientId: "corre-es-" + meuId, clean: true, connectTimeout: 8000, reconnectPeriod: 5000});
-    let timers = false;
-    // aba escondida não conta como pessoa online
-    const bater = () => { if(!document.hidden) cliente.publish(topico + meuId, "1"); atualizar(); };
-    cliente.on("connect", () => {
-      cliente.subscribe(topico + "+");
-      bater();
-      if(!timers){
-        timers = true;
-        setInterval(bater, 12000);
-        setInterval(atualizar, 5000);
-        document.addEventListener("visibilitychange", bater);
-      }
-    });
-    cliente.on("message", t => {
-      const id = t.slice(topico.length);
-      if(!/^[a-z0-9]{4,10}$/.test(id)) return;
-      const agora = Date.now(), x = sinais.get(id) || {n: 0, t: 0};
-      // sinais seguidos com menos de 8 s não contam (o app manda a cada 12 s)
-      if(agora - x.t >= 8000){ x.n++; x.t = agora; }
-      if(sinais.size < 400 || sinais.has(id)) sinais.set(id, x);
-      if(x.n >= 2 && (vistos.has(id) || vistos.size < 200)) vistos.set(id, agora);
-      atualizar();
-    });
-    cliente.on("error", () => {});
-  }catch(e){}
 }
 
 // leitor de tela ouve só o total de provas, um instante depois de parar de digitar
