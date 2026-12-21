@@ -746,6 +746,27 @@
    "aberta_sem_prazo": true
   },
   {
+   "nome": "Maratona de Revezamento",
+   "data": "2027-02-27",
+   "data_txt": "27/02",
+   "ano": 2027,
+   "mes": 2,
+   "cidade": "Vila Velha",
+   "hora": "15h",
+   "distancias": [
+    "42 km"
+   ],
+   "valor": "R$ 95,00",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "https://ticketez.com.br/events/maratona-de-revezamento",
+   "tipo": "Rua",
+   "confirmar": true,
+   "prevista": false,
+   "esgotada": false,
+   "aberta_sem_prazo": true
+  },
+  {
    "nome": "13ª Corrida Noturna da Mulher",
    "data": "2027-03-06",
    "data_txt": "06/03",
