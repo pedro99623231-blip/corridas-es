@@ -1779,7 +1779,7 @@
    "data_txt": "12/09",
    "ano": 2027,
    "mes": 9,
-   "cidade": "município a confirmar",
+   "cidade": "",
    "hora": "",
    "distancias": [
     "6 km",
@@ -2012,7 +2012,7 @@
    "data_txt": "10/10",
    "ano": 2027,
    "mes": 10,
-   "cidade": "cidade de 2027 a confirmar",
+   "cidade": "",
    "hora": "",
    "distancias": [
     "5 km"
