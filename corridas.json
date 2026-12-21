@@ -1,5 +1,5 @@
 {
- "atualizado": "20/12/2026",
+ "atualizado": "21/12/2026",
  "corridas": [
   {
    "nome": "Sunset Run",
@@ -467,7 +467,7 @@
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "Corrida de Aventura da Arena de Verão 2027",
@@ -567,7 +567,7 @@
     "3 km",
     "5 km"
    ],
-   "valor": "R$ 99,90",
+   "valor": "R$ 109,90",
    "prazo": "24/01/2027",
    "prazo_iso": "2027-01-24",
    "link": "https://www.ticketsports.com.br/e/color+fest+run-89154",
