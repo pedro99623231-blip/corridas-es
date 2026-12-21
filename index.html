@@ -155,6 +155,7 @@ header{padding:22px 0 6px; position:relative}
 details{margin-top:12px}
 summary{cursor:pointer; color:var(--tinta2); font-size:15px; font-weight:600; min-height:32px; display:flex; align-items:center}
 .detalhes{color:var(--tinta2); font-size:15px; margin:8px 0 0; overflow-wrap:anywhere}
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
 .vazio,.erro{text-align:center; color:var(--tinta2); padding:48px 16px}
 footer{color:var(--tinta2); font-size:15px; margin-top:40px; border-top:1px solid var(--linha); padding-top:16px}
 .fav-btn{margin-left:auto; flex:0 0 auto; width:46px; height:46px; border-radius:var(--r-peq); border:1px solid var(--linha-forte);
@@ -306,7 +307,8 @@ details.cal > summary::-webkit-details-marker{display:none}
   </div>
   <div id="mapa" hidden></div>
   <p class="mapa-dica" id="mapa-dica" hidden></p>
-  <main id="lista" aria-live="polite"><div class="vazio">Carregando corridas…</div></main>
+  <p class="sr-only" id="status-lista" role="status" aria-live="polite"></p>
+  <main id="lista"><div class="vazio">Carregando corridas…</div></main>
 
   <section class="ferramentas">
     <div class="ferramenta">
@@ -347,7 +349,7 @@ details.cal > summary::-webkit-details-marker{display:none}
     <div class="acoes" style="margin:12px 0 18px">
       <button class="btn btn-primario" id="btn-compartilhar-site" type="button">Compartilhar o Corre ES</button>
     </div>
-    <p>Datas, valores e prazos podem mudar — confirme sempre no regulamento e na página oficial de inscrição antes de se inscrever. Provas marcadas como “prevista” têm data estimada pela edição anterior e ainda não foram anunciadas para 2027; as marcadas como “a confirmar” ainda não têm página oficial localizada. Treinões, trail e obstáculos estão identificados.</p>
+    <p>Datas, valores e prazos podem mudar — confirme sempre no regulamento e na página oficial de inscrição antes de se inscrever. Provas marcadas como “prevista” têm data estimada pela edição anterior e ainda não foram anunciadas oficialmente; as marcadas como “a confirmar” ainda não têm página oficial localizada. Treinões, trail e obstáculos estão identificados.</p>
     <p id="rodape-meta"></p>
   </footer>
 </div>
@@ -406,7 +408,7 @@ const diaSeguinte = iso => {
   return new Date(Date.UTC(a, m - 1, d + 1)).toISOString().slice(0, 10).replaceAll("-", "");
 };
 // links de agregador/redes sociais não são página de inscrição
-const linkInformativo = url => /worldracecalendar\.com|corridasbr\.com\.br|instagram\.com|facebook\.com|\.pdf(\?|$)/i.test(url || "");
+const linkInformativo = url => /worldracecalendar\.com|corridasbr\.com\.br|instagram\.com|facebook\.com|boracorrerbrasil\.com\.br|pace5\.com\.br|running\.life|gotrail\.run|roadrunners\.run|brasilquecorre\.com|corrida360\.com\.br|calculadoradepace\.com\.br|correquando\.com\.br|ilovecorrida\.com\.br|feitovsperfeito\.com\.br|corridasemaratonas\.com\.br|ahotu\.com|folhavitoria\.com\.br|agazeta\.com\.br|eshoje\.com\.br|tribunaonline\.com\.br|\/noticias?\/|\.pdf(\?|$)/i.test(url || "");
 // valor numérico para ordenar: gratuito = 0, sem valor = fim da lista
 const valorNum = c => {
   if(!c.valor) return Infinity;
@@ -543,14 +545,14 @@ function render(){
       if(filtroSituacao === "abertas" ? !(s === "abertas" || s === "fechando")
                                      : s !== filtroSituacao) return false;
     }
-    if(filtroCidade && c.cidade !== filtroCidade && !(c.cidade || "").includes(filtroCidade)) return false;
+    if(filtroCidade && c.cidade !== filtroCidade && !partesCidade(c.cidade).includes(filtroCidade)) return false;
     if(filtroDistancia){
       const ds = (c.distancias || []).map(x => parseFloat(x.replace(",", ".")));
       if(!ds.length) return false;
       const ok = filtroDistancia === "curta" ? ds.some(d => d <= 5)
         : filtroDistancia === "media" ? ds.some(d => d > 5 && d <= 10)
-        : filtroDistancia === "longa" ? ds.some(d => d > 10 && d <= 21)
-        : ds.some(d => d > 21);
+        : filtroDistancia === "longa" ? ds.some(d => d > 10 && d <= 21.1)
+        : ds.some(d => d > 21.1);
       if(!ok) return false;
     }
     if(filtroTipo !== "Todas" && c.tipo !== filtroTipo) return false;
@@ -567,6 +569,7 @@ function render(){
     visiveis.sort((a,b) => { const x = dk(a), y = dk(b); return (x === y ? 0 : x === Infinity ? 1 : y === Infinity ? -1 : x - y) || a.data.localeCompare(b.data); });
   }
   ultimasVisiveis = visiveis;
+  anunciarTotal(visiveis.length);
   atualizarMapa();
   salvarURL();
   if(!visiveis.length){
@@ -611,7 +614,7 @@ function render(){
   lista.querySelectorAll("[data-compartilhar]").forEach(b => b.addEventListener("click", async () => {
     const [nome, data, cidade, valor, prazo, link, id] = b.dataset.compartilhar.split("|");
     const texto = `🏃 ${nome}\n📅 ${data} · ${cidade}/ES` +
-      (valor ? `\n💰 a partir de ${valor}` : "") +
+      (valor ? `\n💰 ${/^gratuito/i.test(valor) ? valor : "a partir de " + valor}` : "") +
       (prazo ? `\n⏳ inscrições até ${prazo}` : "") +
       (link ? `\n🔗 ${link}` : "") +
       `\nVer no Corre ES: https://corridas-es.vercel.app/#p-${id}`;
@@ -706,8 +709,11 @@ function publicarDadosEstruturados(){
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       url: linkProva(c),
-      location: {"@type": "Place", name: (c.cidade || "Espírito Santo") + ", ES",
-        address: {"@type": "PostalAddress", addressLocality: (c.cidade || "").split(" x ")[0], addressRegion: "ES", addressCountry: "BR"}}};
+      location: {"@type": "Place", name: (cidadeCoords(c) ? c.cidade : "Espírito Santo") + ", ES",
+        address: {"@type": "PostalAddress", addressRegion: "ES", addressCountry: "BR"}}};
+    // cidade "a confirmar" não vira endereço
+    const cid = cidadeCoords(c);
+    if(cid) ev.location.address.addressLocality = cid;
     if(c.link && !linkInformativo(c.link) && isFinite(valorNum(c)))
       ev.offers = {"@type": "Offer", url: c.link, price: valorNum(c), priceCurrency: "BRL",
         availability: c.esgotada ? "https://schema.org/SoldOut" : "https://schema.org/InStock"};
@@ -746,7 +752,17 @@ const COORDS = {
   "Santa Maria de Jetibá":[-20.026,-40.744],"Pedro Canário":[-18.300,-39.957]
 };
 let mapa = null, mapaAberto = false, camada = null, leafletPromessa = null;
-const cidadeCoords = c => Object.keys(COORDS).find(k => (c.cidade || "").includes(k));
+// partes de "Vitória x Vila Velha"; cidade simples vira uma parte só
+const partesCidade = cidade => String(cidade || "").split(" x ").map(x => x.trim()).filter(Boolean);
+// cidade exata primeiro (Cachoeiro de Itapemirim não cai em Itapemirim);
+// se não achar, o nome mais longo contido no texto
+const cidadeCoords = c => {
+  const partes = partesCidade(c.cidade);
+  const exata = partes.find(p => Object.prototype.hasOwnProperty.call(COORDS, p));
+  if(exata) return exata;
+  const txt = c.cidade || "";
+  return Object.keys(COORDS).filter(k => txt.includes(k)).sort((a, b) => b.length - a.length)[0];
+};
 // a biblioteca do mapa só é baixada quando a pessoa abre o mapa
 function carregarLeaflet(){
   if(window.L) return Promise.resolve();
@@ -754,9 +770,11 @@ function carregarLeaflet(){
   leafletPromessa = new Promise((ok, erro) => {
     const css = document.createElement("link");
     css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    css.integrity = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"; css.crossOrigin = "anonymous";
     document.head.appendChild(css);
     const js = document.createElement("script");
     js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    js.integrity = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"; js.crossOrigin = "anonymous";
     js.onload = () => ok(); js.onerror = () => { leafletPromessa = null; erro(); };
     document.head.appendChild(js);
   });
@@ -821,7 +839,7 @@ async function carregarClima(){
   for(const el of document.querySelectorAll("[data-clima]")){
     const [cidadeTxt, data] = el.dataset.clima.split("|");
     if(!data || data < hojeISO || data > limite) continue;
-    const cidade = Object.keys(COORDS).find(k => cidadeTxt.includes(k));
+    const cidade = cidadeCoords({cidade: cidadeTxt});
     if(!cidade) continue;
     const chave = cidade + "|" + data;
     if(!(chave in climaCache)){
@@ -1020,11 +1038,13 @@ async function iniciar(){
 
 // Contador "online agora": cada aba aberta avisa a cada 12 s num canal MQTT
 // público; quem some por mais de 35 s sai da conta. Só aceita ids no formato
-// gerado pelo próprio app e limita o total, para mensagens de fora não
-// inflarem o número. A biblioteca só é baixada depois que a página carregou.
+// gerado pelo próprio app, só conta quem mandou ao menos 2 sinais e limita o
+// total, para mensagens de fora não inflarem o número. A biblioteca só é
+// baixada depois que a página carregou.
 function iniciarPresenca(){
   const s = document.createElement("script");
   s.src = "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
+  s.integrity = "sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W"; s.crossOrigin = "anonymous";
   s.onload = conectarPresenca;
   s.onerror = () => { const p = document.getElementById("pill-online"); if(p) p.hidden = true; };
   document.head.appendChild(s);
@@ -1032,11 +1052,12 @@ function iniciarPresenca(){
 function conectarPresenca(){
   if(!window.mqtt) return;
   const meuId = Math.random().toString(36).slice(2, 10);
-  const vistos = new Map();
+  const vistos = new Map(), sinais = new Map();
   const topico = "corre-es-app/presenca/v2/";
   const atualizar = () => {
     const agora = Date.now();
-    for(const [id, t] of vistos) if(agora - t > 35000) vistos.delete(id);
+    for(const [id, t] of vistos) if(agora - t > 35000){ vistos.delete(id); sinais.delete(id); }
+    for(const [id, x] of sinais) if(!vistos.has(id) && agora - x.t > 35000) sinais.delete(id);
     if(!document.hidden) vistos.set(meuId, agora);
     const el = document.getElementById("online-n");
     if(el) el.textContent = Math.max(1, vistos.size);
@@ -1059,13 +1080,26 @@ function conectarPresenca(){
     });
     cliente.on("message", t => {
       const id = t.slice(topico.length);
-      if(/^[a-z0-9]{4,10}$/.test(id) && (vistos.has(id) || vistos.size < 500)) vistos.set(id, Date.now());
+      if(!/^[a-z0-9]{4,10}$/.test(id)) return;
+      const agora = Date.now(), x = sinais.get(id) || {n: 0, t: 0};
+      // sinais seguidos com menos de 8 s não contam (o app manda a cada 12 s)
+      if(agora - x.t >= 8000){ x.n++; x.t = agora; }
+      if(sinais.size < 400 || sinais.has(id)) sinais.set(id, x);
+      if(x.n >= 2 && (vistos.has(id) || vistos.size < 200)) vistos.set(id, agora);
       atualizar();
     });
     cliente.on("error", () => {});
   }catch(e){}
 }
 
+// leitor de tela ouve só o total de provas, um instante depois de parar de digitar
+function anunciarTotal(n){
+  clearTimeout(anunciarTotal.t);
+  anunciarTotal.t = setTimeout(() => {
+    const el = document.getElementById("status-lista");
+    if(el) el.textContent = n ? `${n} ${n === 1 ? "prova encontrada" : "provas encontradas"}` : "Nenhuma prova encontrada";
+  }, 700);
+}
 // rola até o começo da lista descontando a barra de busca fixa no topo
 function rolarParaLista(){
   requestAnimationFrame(() => {
