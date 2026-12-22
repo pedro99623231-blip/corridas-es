@@ -1,5 +1,5 @@
 {
- "atualizado": "21/12/2026",
+ "atualizado": "22/12/2026",
  "corridas": [
   {
    "nome": "Sunset Run",
@@ -389,14 +389,14 @@
    "ano": 2027,
    "mes": 1,
    "cidade": "Cariacica",
-   "hora": "",
+   "hora": "19h",
    "distancias": [
     "5 km"
    ],
-   "valor": "",
-   "prazo": "",
-   "prazo_iso": null,
-   "link": "",
+   "valor": "R$ 99,90",
+   "prazo": "15/01/2027",
+   "prazo_iso": "2027-01-15",
+   "link": "https://www.sympla.com.br/corrida-noturna--campo-grande--5-km__3679063",
    "tipo": "Rua",
    "confirmar": false,
    "prevista": false,
@@ -1022,6 +1022,28 @@
    "prevista": false,
    "esgotada": false,
    "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida do Congo – Circuito Roda D'água",
+   "data": "2027-04-05",
+   "data_txt": "05/04",
+   "ano": 2027,
+   "mes": 4,
+   "cidade": "Cariacica",
+   "hora": "7h",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "R$ 65,00",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "https://www.sympla.com.br/corrida-do-congo---circuito-roda-dgua-5-e-10-km__3687896",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": false,
+   "esgotada": false,
+   "aberta_sem_prazo": true
   },
   {
    "nome": "TRI-VERSÃO",
