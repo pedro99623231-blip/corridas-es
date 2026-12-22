@@ -182,7 +182,7 @@ details.cal > summary::-webkit-details-marker{display:none}
 .ferramenta label{display:block; font-size:14px; color:var(--tinta2); font-weight:600; margin:10px 0 4px}
 .ferramenta input,.ferramenta select{width:100%; min-height:44px; border-radius:var(--r-peq); border:1px solid var(--linha-forte);
   background:var(--papel); color:var(--tinta); padding:0 12px; font:16px var(--texto)}
-.ferramenta .resultado{margin-top:12px; font-weight:600; font-variant-numeric:tabular-nums}
+.ferramenta .resultado{white-space:pre-line; margin-top:12px; font-weight:600; font-variant-numeric:tabular-nums}
 .ferramenta p{color:var(--tinta2); font-size:14px; margin:8px 0 0}
 @media (max-width:560px){ .ferramentas{grid-template-columns:1fr} }
 @media (min-width:640px){ .fatos{grid-template-columns:repeat(4,1fr)} }
@@ -313,9 +313,9 @@ details.cal > summary::-webkit-details-marker{display:none}
       <label for="pace-dist">Distância (km)</label>
       <input id="pace-dist" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ex.: 10">
       <label for="pace-tempo">Tempo alvo (h:mm:ss ou mm:ss)</label>
-      <input id="pace-tempo" type="text" inputmode="numeric" placeholder="Ex.: 50:00">
+      <input id="pace-tempo" type="text" inputmode="text" autocomplete="off" placeholder="Ex.: 50:00 ou 1:45:00">
       <div class="resultado" id="pace-resultado"></div>
-      <p>Ritmo médio necessário e parciais a cada quilômetro.</p>
+      <p>Ritmo médio necessário e as parciais nas marcas de 1, 5, 10 e 21 km. Também aceita ponto ou espaço no lugar dos dois-pontos.</p>
     </div>
     <div class="ferramenta">
       <h3>Plano até a prova</h3>
@@ -361,12 +361,16 @@ let filtroDistancia = "", filtroCidade = "", filtroSituacao = "", ordenarPor = "
 let filtroNovas = null;
 let ultimasVisiveis = [], minhaPos = null, porSlug = {};
 const chaveFav = c => c.nome + "|" + c.data;
-let favoritas = new Set(JSON.parse(localStorage.getItem("corridas-es-favoritas") || "[]"));
-const salvarFavoritas = () => localStorage.setItem("corridas-es-favoritas", JSON.stringify([...favoritas]));
+// armazenamento do navegador pode estar cheio, bloqueado ou corrompido:
+// nunca deixa isso travar a página
+const lerLS = (k, padrao = null) => { try{ const v = localStorage.getItem(k); return v === null ? padrao : v; }catch(e){ return padrao; } };
+const gravarLS = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+const lerFavoritas = () => { try{ const a = JSON.parse(lerLS("corridas-es-favoritas", "[]")); return Array.isArray(a) ? a.map(String) : []; }catch(e){ return []; } };
+let favoritas = new Set(lerFavoritas());
+const salvarFavoritas = () => gravarLS("corridas-es-favoritas", JSON.stringify([...favoritas]));
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const hoje = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
 const parseISO = iso => iso ? new Date(iso + "T12:00:00") : null;
 const diasAte = iso => {
   if(!iso) return null;
@@ -392,8 +396,10 @@ function formatarAtualizacao(lm){
   if(!lm) return "";
   const t = new Date(lm); if(isNaN(t)) return "";
   const hh = t.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo"}).replace(":", "h");
-  const dia = isoLocal(t), ontem = isoLocal(new Date(Date.now() - 86400000));
-  const quando = dia === isoLocal() ? "hoje" : dia === ontem ? "ontem" : "em " + t.toLocaleDateString("pt-BR");
+  // dia e hora no mesmo fuso (Brasília), seja qual for o fuso do aparelho
+  const diaSP = dt => dt.toLocaleDateString("en-CA", {timeZone: "America/Sao_Paulo"});
+  const dia = diaSP(t), ontem = diaSP(new Date(Date.now() - 86400000));
+  const quando = dia === diaSP(new Date()) ? "hoje" : dia === ontem ? "ontem" : "em " + t.toLocaleDateString("pt-BR", {timeZone: "America/Sao_Paulo"});
   return `${quando} às ${hh}`;
 }
 // data local (fuso do aparelho) em AAAA-MM-DD
@@ -404,13 +410,28 @@ const diaSeguinte = iso => {
   const [a, m, d] = iso.split("-").map(Number);
   return new Date(Date.UTC(a, m - 1, d + 1)).toISOString().slice(0, 10).replaceAll("-", "");
 };
+// só links http(s) viram botão (protege contra "javascript:" e afins)
+const linkSeguro = url => /^https?:\/\//i.test(String(url || "").trim()) ? String(url).trim() : "";
+// "Vila Velha/ES", ou só "ES" quando a cidade ainda não foi definida
+const localTxt = c => c.cidade ? `${c.cidade}/ES` : "ES";
+const localAgenda = c => c.cidade ? `${c.cidade}, ES` : "Espírito Santo";
 // links de agregador/redes sociais não são página de inscrição
-const linkInformativo = url => /worldracecalendar\.com|corridasbr\.com\.br|instagram\.com|facebook\.com|boracorrerbrasil\.com\.br|pace5\.com\.br|running\.life|gotrail\.run|roadrunners\.run|brasilquecorre\.com|corrida360\.com\.br|calculadoradepace\.com\.br|correquando\.com\.br|ilovecorrida\.com\.br|feitovsperfeito\.com\.br|corridasemaratonas\.com\.br|ahotu\.com|folhavitoria\.com\.br|agazeta\.com\.br|eshoje\.com\.br|tribunaonline\.com\.br|\/noticias?\/|\.pdf(\?|$)/i.test(url || "");
+const linkInformativo = url => /worldracecalendar\.com|corridasbr\.com\.br|instagram\.com|facebook\.com|boracorrerbrasil\.com\.br|pace5\.com\.br|running\.life|gotrail\.run|roadrunners\.run|brasilquecorre\.com|corrida360\.com\.br|calculadoradepace\.com\.br|correquando\.com\.br|ilovecorrida\.com\.br|danisevoucorrer\.com\.br|feitovsperfeito\.com\.br|corridasemaratonas\.com\.br|ahotu\.com|folhavitoria\.com\.br|agazeta\.com\.br|eshoje\.com\.br|tribunaonline\.com\.br|\/noticias?\/|\.pdf(\?|$)/i.test(url || "");
 // valor numérico para ordenar: gratuito = 0, sem valor = fim da lista
+// distância em km: "10 km" → 10, "400 m" → 0,4
+const kmDe = txt => {
+  const m = String(txt || "").replace(",", ".").match(/(\d+(?:\.\d+)?)\s*(km|m)?\b/i);
+  if(!m) return null;
+  const n = parseFloat(m[1]);
+  return m[2] && m[2].toLowerCase() === "m" ? n / 1000 : n;
+};
 const valorNum = c => {
   if(!c.valor) return Infinity;
   if(/^gratuito/i.test(c.valor)) return 0;
-  const n = parseFloat(c.valor.replace(/[^0-9,]/g, "").replace(",", "."));
+  // pega o primeiro valor em reais ("1º lote R$ 89,90" → 89,90)
+  const m = c.valor.match(/R\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?/i) || c.valor.match(/(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?/);
+  if(!m) return Infinity;
+  const n = parseFloat(m[1].replace(/\./g, "") + "." + (m[2] || "0"));
   return isNaN(n) ? Infinity : n;
 };
 // aviso no aparelho: no Android o construtor Notification não existe,
@@ -419,9 +440,9 @@ async function avisar(titulo, corpo){
   try{
     if("serviceWorker" in navigator){
       const reg = await navigator.serviceWorker.getRegistration();
-      if(reg){ await reg.showNotification(titulo, {body: corpo, icon: "icon-192.png", tag: titulo}); return; }
+      if(reg){ await reg.showNotification(titulo, {body: corpo, icon: "icon-192.png?v=3", tag: titulo}); return; }
     }
-    new Notification(titulo, {body: corpo, icon: "icon-192.png"});
+    new Notification(titulo, {body: corpo, icon: "icon-192.png?v=3"});
   }catch(e){}
 }
 
@@ -434,7 +455,6 @@ function textoPrazo(c){
   if(!c.prazo) return '<span class="valor"><small>ainda não divulgado</small></span>';
   const d = diasAte(c.prazo_iso);
   if(d === null) return `<span class="valor">${esc(c.prazo)}</span>`;
-  if(d < 0) return `<span class="valor prazo-encerrado">${esc(c.prazo)} <small>· encerrado</small></span>`;
   if(d === 0) return `<span class="valor prazo-urgente">${esc(c.prazo)} <small>· hoje!</small></span>`;
   if(d <= 7) return `<span class="valor prazo-urgente">${esc(c.prazo)} <small>· faltam ${d} ${d===1?"dia":"dias"}</small></span>`;
   return `<span class="valor">${esc(c.prazo)}</span>`;
@@ -468,19 +488,20 @@ function cartao(c){
   const provaDias = c.data ? diasAte(c.data) : null;
   const encerrada = c.esgotada || (prazoDias !== null && prazoDias < 0) ||
     (provaDias !== null && provaDias <= 0);
+  const link = linkSeguro(c.link);
   const botao = encerrada
-    ? (c.link
+    ? (link
       // encerrada ou esgotada: ainda abre a página, para conferir lote extra, lista de espera ou resultado
-      ? `<a class="btn btn-secundario btn-encerrada" href="${esc(c.link)}" target="_blank" rel="noopener">${c.esgotada ? "Esgotado · ver página" : "Encerradas · ver página"}</a>`
+      ? `<a class="btn btn-secundario btn-encerrada" href="${esc(link)}" target="_blank" rel="noopener">${c.esgotada ? "Esgotado · ver página" : "Encerradas · ver página"}</a>`
       : `<a class="btn btn-secundario btn-encerrada" href="${buscaInscricao(c)}" target="_blank" rel="noopener">${c.esgotada ? "Esgotado · procurar página" : "Encerradas · procurar página"}</a>`)
-    : c.link
-    ? (linkInformativo(c.link)
-      ? `<a class="btn btn-secundario" href="${esc(c.link)}" target="_blank" rel="noopener">Ver informações</a>`
-      : `<a class="btn btn-primario" href="${esc(c.link)}" target="_blank" rel="noopener">Inscrever-se</a>`)
+    : link
+    ? (linkInformativo(link)
+      ? `<a class="btn btn-secundario" href="${esc(link)}" target="_blank" rel="noopener">Ver informações</a>`
+      : `<a class="btn btn-primario" href="${esc(link)}" target="_blank" rel="noopener">Inscrever-se</a>`)
     : `<a class="btn btn-secundario btn-encerrada" href="${buscaInscricao(c)}" target="_blank" rel="noopener">Sem link · procurar inscrição</a>`;
-  const gcalUrl = c.data ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(c.nome)}&dates=${c.data.replaceAll("-","")}/${diaSeguinte(c.data)}&details=${encodeURIComponent("Corrida em " + (c.cidade||"ES") + (c.link ? " · Inscrição: " + c.link : "") + " · " + linkProva(c))}&location=${encodeURIComponent((c.cidade||"") + ", ES")}` : "";
+  const gcalUrl = c.data ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(c.nome)}&dates=${c.data.replaceAll("-","")}/${diaSeguinte(c.data)}&details=${encodeURIComponent("Corrida em " + localTxt(c) + (link ? " · Inscrição: " + link : "") + " · " + linkProva(c))}&location=${encodeURIComponent(localAgenda(c))}` : "";
   const gcal = c.data ? `<details class="cal"><summary class="btn btn-secundario">+ Calendário</summary><div class="cal-opcoes"><a class="btn btn-secundario" target="_blank" rel="noopener" href="${gcalUrl}">Google Agenda</a><button class="btn btn-secundario" type="button" data-ics="${esc(slug(c))}">iPhone / Outlook</button></div></details>` : "";
-  const compartilhar = `<button class="btn btn-secundario" type="button" data-compartilhar="${esc(c.nome)}|${esc(c.data_txt)}|${esc(c.cidade)}|${esc(c.valor)}|${esc(c.prazo)}|${esc(c.link)}|${esc(slug(c))}">Compartilhar</button>`;
+  const compartilhar = `<button class="btn btn-secundario" type="button" data-compartilhar="${esc(slug(c))}">Compartilhar</button>`;
   return `<article class="card" id="p-${esc(slug(c))}">
     <div class="card-top">
       <div class="data-box"><div class="dia">${dia}</div><div class="mes-nome">${mesNome}</div></div>
@@ -505,13 +526,15 @@ function cartao(c){
 function inscricaoAberta(c){
   if(c.esgotada) return false;
   const dPrazo = diasAte(c.prazo_iso);
-  if(dPrazo !== null) return dPrazo >= 0;
+  if(dPrazo !== null) return dPrazo >= 0 && (diasAte(c.data) ?? 1) > 0;
   // sem prazo divulgado: aberta so com link e valor confirmados na fonte
   // e com a prova ainda no futuro (prova de hoje ja largou/encerrou inscricao)
   return Boolean(c.aberta_sem_prazo) && (diasAte(c.data) ?? -1) > 0;
 }
 function fechandoEm7(c){
   if(c.esgotada) return false;
+  // no dia da prova (ou depois) a inscrição já é tratada como encerrada
+  if((diasAte(c.data) ?? 1) <= 0) return false;
   const d = diasAte(c.prazo_iso);
   return d !== null && d >= 0 && d <= 7;
 }
@@ -533,7 +556,7 @@ function render(){
   if(!DADOS) return;
   const q = norm(busca);
   const visiveis = DADOS.corridas.filter(c => {
-    if(filtroNovas) return filtroNovas.has(c.nome + "|" + c.data);
+    if(filtroNovas) return futura(c) && filtroNovas.has(c.nome + "|" + c.data);
     if(!futura(c)) return false;
     if(filtroSituacao === "favoritas"){ if(!favoritas.has(chaveFav(c))) return false; }
     else if(filtroSituacao){
@@ -544,7 +567,7 @@ function render(){
     }
     if(filtroCidade && c.cidade !== filtroCidade && !partesCidade(c.cidade).includes(filtroCidade)) return false;
     if(filtroDistancia){
-      const ds = (c.distancias || []).map(x => parseFloat(x.replace(",", ".")));
+      const ds = (c.distancias || []).map(kmDe).filter(d => d !== null);
       if(!ds.length) return false;
       const ok = filtroDistancia === "curta" ? ds.some(d => d <= 5)
         : filtroDistancia === "media" ? ds.some(d => d > 5 && d <= 10)
@@ -557,7 +580,15 @@ function render(){
     if(q && !norm(c.nome + " " + c.cidade).includes(q)) return false;
     return true;
   });
-  if(ordenarPor === "prazo") visiveis.sort((a,b) => (a.prazo_iso || "9999").localeCompare(b.prazo_iso || "9999"));
+  if(ordenarPor === "prazo"){
+    // abertas pelo prazo mais próximo; depois abertas sem prazo; depois as que
+    // ainda não abriram; encerradas e esgotadas por último
+    const grupo = c => { const s = situacaoInscricao(c);
+      return s === "fechando" || (s === "abertas" && c.prazo_iso) ? 0 : s === "abertas" ? 1
+        : s === "em-breve" || s === "previstas" ? 2 : 3; };
+    visiveis.sort((a,b) => (grupo(a) - grupo(b)) ||
+      (grupo(a) === 0 ? a.prazo_iso.localeCompare(b.prazo_iso) : 0) || a.data.localeCompare(b.data));
+  }
   if(ordenarPor === "valor"){
     visiveis.sort((a,b) => (valorNum(a) - valorNum(b)) || a.data.localeCompare(b.data));
   }
@@ -609,19 +640,29 @@ function render(){
     salvarFavoritas(); atualizarContadores(); montarPlano(); render();
   }));
   lista.querySelectorAll("[data-compartilhar]").forEach(b => b.addEventListener("click", async () => {
-    const [nome, data, cidade, valor, prazo, link, id] = b.dataset.compartilhar.split("|");
-    const texto = `🏃 ${nome}\n📅 ${data} · ${cidade}/ES` +
-      (valor ? `\n💰 ${/^gratuito/i.test(valor) ? valor : "a partir de " + valor}` : "") +
-      (prazo ? `\n⏳ inscrições até ${prazo}` : "") +
+    const c = porSlug[b.dataset.compartilhar]; if(!c) return;
+    const link = linkSeguro(c.link);
+    const texto = `🏃 ${c.nome}\n📅 ${c.data_txt} · ${localTxt(c)}` +
+      (c.valor ? `\n💰 ${/^gratuito/i.test(c.valor) ? c.valor : "a partir de " + c.valor}` : "") +
+      (c.prazo ? `\n⏳ inscrições até ${c.prazo}` : "") +
       (link ? `\n🔗 ${link}` : "") +
-      `\nVer no Corre ES: https://corridas-es.vercel.app/#p-${id}`;
-    if(navigator.share){ try{ await navigator.share({text: texto}); return; }catch(e){} }
-    window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+      `\nVer no Corre ES: ${linkProva(c)}`;
+    compartilharTexto({text: texto});
   }));
   lista.querySelectorAll("[data-ics]").forEach(b => b.addEventListener("click", () => {
     const c = porSlug[b.dataset.ics]; if(c) baixarICS(c);
   }));
   carregarClima();
+}
+
+// compartilhamento do celular; se a pessoa cancelar, não abre nada.
+// Só cai no WhatsApp quando o navegador não tem compartilhamento ou ele falha.
+async function compartilharTexto(dados){
+  if(navigator.share){
+    try{ await navigator.share(dados); return; }
+    catch(e){ if(e && e.name === "AbortError") return; }
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(dados.text), "_blank");
 }
 
 function baixarICS(c){
@@ -632,8 +673,8 @@ function baixarICS(c){
     `DTSTART;VALUE=DATE:${c.data.replaceAll("-", "")}`,
     `DTEND;VALUE=DATE:${diaSeguinte(c.data)}`,
     `SUMMARY:${e(c.nome)}`,
-    `LOCATION:${e((c.cidade || "") + ", ES")}`,
-    `DESCRIPTION:${e("Corrida em " + (c.cidade || "ES") + (c.hora ? " · largada " + c.hora : "") + (c.link ? " · Inscrição: " + c.link : "") + " · " + linkProva(c))}`,
+    `LOCATION:${e(localAgenda(c))}`,
+    `DESCRIPTION:${e("Corrida em " + localTxt(c) + (c.hora ? " · largada " + c.hora : "") + (linkSeguro(c.link) ? " · Inscrição: " + linkSeguro(c.link) : "") + " · " + linkProva(c))}`,
     `URL:${linkProva(c)}`,
     "END:VEVENT", "END:VCALENDAR"];
   const blob = new Blob([linhas.join("\r\n") + "\r\n"], {type: "text/calendar;charset=utf-8"});
@@ -676,15 +717,21 @@ function garantirOpcaoCidade(cidade){
   }
   sel.value = cidade;
 }
-function escolherCidade(cidade){ filtroCidade = cidade; garantirOpcaoCidade(cidade); render(); }
+function escolherCidade(cidade){ filtroNovas = null; filtroCidade = cidade; garantirOpcaoCidade(cidade); render(); }
 
 // distância em linha reta até a cidade da prova (km)
 function distKm(c){
   if(!minhaPos) return Infinity;
-  const k = cidadeCoords(c); if(!k) return Infinity;
-  const r = x => x * Math.PI / 180, [la, lo] = COORDS[k];
-  const a = Math.sin(r(la - minhaPos[0]) / 2) ** 2 + Math.cos(r(minhaPos[0])) * Math.cos(r(la)) * Math.sin(r(lo - minhaPos[1]) / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(a));
+  // em "Vitória x Vila Velha" vale a cidade mais perto de você
+  const ks = partesCidade(c.cidade).filter(p => Object.prototype.hasOwnProperty.call(COORDS, p));
+  if(!ks.length){ const k = cidadeCoords(c); if(k) ks.push(k); }
+  if(!ks.length) return Infinity;
+  const r = x => x * Math.PI / 180;
+  return Math.min(...ks.map(k => {
+    const [la, lo] = COORDS[k];
+    const a = Math.sin(r(la - minhaPos[0]) / 2) ** 2 + Math.cos(r(minhaPos[0])) * Math.cos(r(la)) * Math.sin(r(lo - minhaPos[1]) / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(a));
+  }));
 }
 function pedirLocalizacao(sel){
   if(!navigator.geolocation){ mostrarAviso("Este navegador não informa a localização."); sel.value = ordenarPor; return; }
@@ -711,9 +758,10 @@ function publicarDadosEstruturados(){
     // cidade "a confirmar" não vira endereço
     const cid = cidadeCoords(c);
     if(cid) ev.location.address.addressLocality = cid;
-    if(c.link && !linkInformativo(c.link) && isFinite(valorNum(c)))
-      ev.offers = {"@type": "Offer", url: c.link, price: valorNum(c), priceCurrency: "BRL",
-        availability: c.esgotada ? "https://schema.org/SoldOut" : "https://schema.org/InStock"};
+    const sit = situacaoInscricao(c), link = linkSeguro(c.link);
+    if(link && !linkInformativo(link) && isFinite(valorNum(c)) && sit !== "encerradas")
+      ev.offers = {"@type": "Offer", url: link, price: valorNum(c), priceCurrency: "BRL",
+        availability: sit === "esgotadas" ? "https://schema.org/SoldOut" : "https://schema.org/InStock"};
     return ev;
   });
   const s = document.createElement("script");
@@ -756,6 +804,8 @@ const partesCidade = cidade => String(cidade || "").split(" x ").map(x => x.trim
 // se não achar, o nome mais longo contido no texto
 const cidadeCoords = c => {
   const partes = partesCidade(c.cidade);
+  // "Vitória x Vila Velha" com filtro em Vila Velha fica no pino de Vila Velha
+  if(filtroCidade && partes.includes(filtroCidade) && Object.prototype.hasOwnProperty.call(COORDS, filtroCidade)) return filtroCidade;
   const exata = partes.find(p => Object.prototype.hasOwnProperty.call(COORDS, p));
   if(exata) return exata;
   const txt = c.cidade || "";
@@ -765,17 +815,17 @@ const cidadeCoords = c => {
 function carregarLeaflet(){
   if(window.L) return Promise.resolve();
   if(leafletPromessa) return leafletPromessa;
-  leafletPromessa = new Promise((ok, erro) => {
-    const css = document.createElement("link");
-    css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-    css.integrity = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"; css.crossOrigin = "anonymous";
-    document.head.appendChild(css);
-    const js = document.createElement("script");
-    js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-    js.integrity = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"; js.crossOrigin = "anonymous";
-    js.onload = () => ok(); js.onerror = () => { leafletPromessa = null; erro(); };
-    document.head.appendChild(js);
-  });
+  // espera o CSS e o script; se falhar, remove os dois para a próxima tentativa não duplicar
+  const css = document.createElement("link");
+  css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+  css.integrity = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"; css.crossOrigin = "anonymous";
+  const js = document.createElement("script");
+  js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  js.integrity = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"; js.crossOrigin = "anonymous";
+  const carregou = el => new Promise((ok, erro) => { el.onload = () => ok(); el.onerror = () => erro(); });
+  const espera = Promise.all([carregou(css), carregou(js)]);
+  document.head.appendChild(css); document.head.appendChild(js);
+  leafletPromessa = espera.catch(e => { css.remove(); js.remove(); leafletPromessa = null; throw e; });
   return leafletPromessa;
 }
 async function alternarMapa(){
@@ -799,7 +849,7 @@ async function alternarMapa(){
     camada = L.layerGroup().addTo(mapa);
   }
   atualizarMapa();
-  setTimeout(() => mapa.invalidateSize(), 60);
+  requestAnimationFrame(() => mapa.invalidateSize());
 }
 // o mapa mostra só as provas da lista (mesmos filtros)
 function atualizarMapa(){
@@ -830,44 +880,61 @@ function atualizarMapa(){
   dica.hidden = false;
 }
 
+// previsão por cidade+data: uma busca por par, todas em paralelo; o resultado
+// é aplicado nos cartões que estiverem na tela quando a resposta chegar
 const climaCache = {};
-async function carregarClima(){
+function buscarClima(cidade, data){
+  const chave = cidade + "|" + data;
+  if(!climaCache[chave]){
+    const [lat, lon] = COORDS[cidade];
+    climaCache[chave] = fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&start_date=${data}&end_date=${data}`)
+      .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(j => {
+        const d = j && j.daily;
+        if(!d || !d.temperature_2m_max || d.temperature_2m_max[0] == null || !d.temperature_2m_min) return "";
+        const chuva = d.precipitation_probability_max && d.precipitation_probability_max[0];
+        return `${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])}°C` + (chuva != null ? ` · chuva ${chuva}%` : "");
+      })
+      .catch(() => { delete climaCache[chave]; return ""; });  // falha não fica guardada
+  }
+  return climaCache[chave];
+}
+function carregarClima(){
   const hojeISO = isoLocal();
   const limite = isoLocal(new Date(Date.now() + 15 * 86400000));
+  const pares = new Set();
   for(const el of document.querySelectorAll("[data-clima]")){
     const [cidadeTxt, data] = el.dataset.clima.split("|");
     if(!data || data < hojeISO || data > limite) continue;
     const cidade = cidadeCoords({cidade: cidadeTxt});
-    if(!cidade) continue;
-    const chave = cidade + "|" + data;
-    if(!(chave in climaCache)){
-      climaCache[chave] = null;
-      try{
-        const [lat, lon] = COORDS[cidade];
-        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&start_date=${data}&end_date=${data}`);
-        const j = await r.json();
-        if(j.daily && j.daily.temperature_2m_max && j.daily.temperature_2m_max[0] != null){
-          climaCache[chave] = `${Math.round(j.daily.temperature_2m_min[0])}–${Math.round(j.daily.temperature_2m_max[0])}°C` +
-            (j.daily.precipitation_probability_max[0] != null ? ` · chuva ${j.daily.precipitation_probability_max[0]}%` : "");
-        }
-      }catch(e){}
-    }
-    if(climaCache[chave]){ el.textContent = "🌤 " + climaCache[chave]; el.hidden = false; }
+    if(cidade) pares.add(cidade + "|" + data);
+  }
+  for(const par of pares){
+    const [cidade, data] = par.split("|");
+    buscarClima(cidade, data).then(txt => {
+      if(!txt) return;
+      for(const el of document.querySelectorAll("[data-clima]")){
+        const [cidadeTxt, d] = el.dataset.clima.split("|");
+        if(d === data && cidadeCoords({cidade: cidadeTxt}) === cidade){ el.textContent = "🌤 " + txt; el.hidden = false; }
+      }
+    });
   }
 }
 
+// favoritas que ainda existem nos dados e não aconteceram
+const favoritasFuturas = () => DADOS ? DADOS.corridas.filter(c => futura(c) && favoritas.has(chaveFav(c))) : [];
 function atualizarContadores(){
   if(!DADOS) return;
   const op = document.querySelector('#filtro-situacao option[value="favoritas"]');
-  if(op) op.textContent = `★ Só minhas favoritas (${favoritas.size})`;
+  if(op) op.textContent = `★ Só minhas favoritas (${favoritasFuturas().length})`;
 }
 
 function montarPlano(){
   const sel = document.getElementById("plano-prova");
   if(!DADOS || !sel) return;
-  const favs = DADOS.corridas.filter(c => favoritas.has(chaveFav(c)) && c.data);
+  const favs = favoritasFuturas();
   sel.innerHTML = favs.length
-    ? favs.map(c => `<option value="${esc(c.data)}|${esc(c.nome)}">${esc(c.nome)} · ${esc(c.data_txt)}</option>`).join("")
+    ? favs.map(c => `<option value="${esc(slug(c))}">${esc(c.nome)} · ${esc(c.data_txt)}</option>`).join("")
     : '<option value="">Marque uma favorita com ★</option>';
   calcularPlano();
 }
@@ -875,8 +942,9 @@ function calcularPlano(){
   const sel = document.getElementById("plano-prova");
   const out = document.getElementById("plano-resultado");
   if(!sel || !sel.value){ out.textContent = ""; return; }
-  const [data, nome] = sel.value.split("|");
-  const dias = diasAte(data);
+  const c = porSlug[sel.value];
+  if(!c){ out.textContent = ""; return; }
+  const nome = c.nome, dias = diasAte(c.data);
   const nivel = document.getElementById("plano-nivel").value;
   const freq = {iniciante: "3 treinos/semana", intermediario: "4 treinos/semana", avancado: "5 treinos/semana"}[nivel];
   if(dias === null || dias < 0){ out.textContent = "Essa prova já passou."; return; }
@@ -887,18 +955,33 @@ function calcularPlano(){
     : "base: construa volume aos poucos, +10% por semana no máximo";
   out.textContent = `${nome}: faltam ${dias} dias (${semanas} semanas). ${freq} · ${fase}.`;
 }
+// segundos inteiros em "m:ss" ou "h:mm:ss"
+function formatarTempo(seg){
+  seg = Math.round(seg);
+  const h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), s = seg % 60;
+  const ss = String(s).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
 function calcularPace(){
   const dist = parseFloat(document.getElementById("pace-dist").value.replace(",", "."));
   const tempoTxt = document.getElementById("pace-tempo").value.trim();
   const out = document.getElementById("pace-resultado");
-  const partes = tempoTxt.split(":").map(Number);
-  if(!dist || partes.some(isNaN) || partes.length < 2){ out.textContent = ""; return; }
-  const seg = partes.length === 3 ? partes[0]*3600 + partes[1]*60 + partes[2]
-                                  : partes[0]*60 + partes[1];
+  out.textContent = "";
+  if(!tempoTxt || !(dist > 0)) return;
+  // aceita 50:00, 1:45:00 e também 50.00 ou "50 00" (teclados sem dois-pontos)
+  const partes = tempoTxt.split(/[:.,\s]+/).filter(Boolean);
+  const nums = partes.map(Number);
+  const valido = (partes.length === 2 || partes.length === 3) && partes.every(x => /^\d+$/.test(x))
+    && nums.slice(1).every(n => n < 60);
+  if(!valido){ out.textContent = "Use mm:ss ou h:mm:ss, ex.: 50:00 ou 1:45:00."; return; }
+  const seg = partes.length === 3 ? nums[0]*3600 + nums[1]*60 + nums[2] : nums[0]*60 + nums[1];
+  if(seg <= 0){ out.textContent = "Informe um tempo maior que zero."; return; }
   const pace = seg / dist;
-  const mm = Math.floor(pace / 60), ss = String(Math.round(pace % 60)).padStart(2, "0");
   const kmh = (3600 / pace).toFixed(1).replace(".", ",");
-  out.textContent = `Pace: ${mm}:${ss}/km · ${kmh} km/h`;
+  const marcas = [1, 5, 10, 21.0975].filter(m => m < dist);
+  const parciais = marcas.map(m => `${m === 21.0975 ? "21,1" : m} km em ${formatarTempo(pace * m)}`);
+  out.textContent = `Pace: ${formatarTempo(pace)}/km · ${kmh} km/h` +
+    (parciais.length ? `\nParciais: ${parciais.join(" · ")}` : "");
 }
 
 async function iniciar(){
@@ -906,6 +989,9 @@ async function iniciar(){
     const r = await fetch("corridas.json", {cache:"no-cache"});
     if(!r.ok) throw new Error(r.status);
     DADOS = await r.json();
+    if(!DADOS || !Array.isArray(DADOS.corridas)) throw new Error("formato");
+    // não depende do arquivo vir em ordem: lista, meses e chips seguem a data
+    DADOS.corridas.sort((a, b) => String(a.data || "9999").localeCompare(String(b.data || "9999")));
     DADOS.atualizadoTxt = formatarAtualizacao(r.headers.get("last-modified"));
   }catch(e){
     document.getElementById("lista").innerHTML =
@@ -931,15 +1017,18 @@ async function iniciar(){
     document.getElementById("alertas-lista").innerHTML = urgentes.map(c => {
       const d = diasAte(c.prazo_iso);
       const quando = d === 0 ? "fecha hoje" : d === 1 ? "fecha amanhã" : `fecha em ${d} dias`;
-      const nome = c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.nome)}</a>` : esc(c.nome);
+      const nome = linkSeguro(c.link) ? `<a href="${esc(linkSeguro(c.link))}" target="_blank" rel="noopener">${esc(c.nome)}</a>` : esc(c.nome);
       return `<div class="alerta-item"><span class="nome">${nome}</span><span class="quando">${quando} · ${esc(c.prazo)}</span></div>`;
     }).join("");
   }
 
   const tipos = ["Todas", ...new Set(futuras.map(c => c.tipo))];
+  // link antigo com tipo ou mês que não existe mais volta para "todos"
+  if(!tipos.includes(filtroTipo)) filtroTipo = "Todas";
   montarChips(document.getElementById("chips-tipo"),
     tipos.map(t => ({valor:t, rotulo:t})), filtroTipo, v => filtroTipo = v);
   const meses = [...new Map(futuras.map(c => [`${c.ano}-${c.mes}`, c])).values()];
+  if(filtroMes !== "Todos" && !meses.some(c => `${c.ano}-${c.mes}` === filtroMes)) filtroMes = "Todos";
   montarChips(document.getElementById("chips-mes"),
     [{valor:"Todos", rotulo:"Todos os meses"},
      ...meses.map(c => ({valor:`${c.ano}-${c.mes}`, rotulo:`${MESES_CURTO[c.mes-1]}/${String(c.ano).slice(2)}`}))],
@@ -971,8 +1060,7 @@ async function iniciar(){
   document.getElementById("btn-mapa").addEventListener("click", alternarMapa);
   document.getElementById("btn-compartilhar-site").addEventListener("click", async () => {
     const texto = "🏃 Corre ES — todas as corridas do Espírito Santo num lugar só: data, cidade, distâncias, valor e prazo de inscrição.\nhttps://corridas-es.vercel.app";
-    if(navigator.share){ try{ await navigator.share({title: "Corre ES", text: texto}); return; }catch(e){} }
-    window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+    compartilharTexto({title: "Corre ES", text: texto});
   });
   document.getElementById("btn-filtros").addEventListener("click", (e) => {
     const extra = document.getElementById("filtros-extra");
@@ -992,27 +1080,32 @@ async function iniciar(){
     if(!("Notification" in window)){ out.textContent = "Este navegador não suporta avisos."; return; }
     const perm = await Notification.requestPermission();
     if(perm !== "granted"){ out.textContent = "Avisos não autorizados no navegador."; return; }
-    const urgentes = DADOS.corridas.filter(c => favoritas.has(chaveFav(c)) && fechandoEm7(c));
+    const urgentes = favoritasFuturas().filter(fechandoEm7);
     out.textContent = urgentes.length
       ? `${urgentes.length} favorita(s) fechando em até 7 dias — aviso enviado.`
       : "Avisos ativados. Nenhuma favorita fechando nos próximos 7 dias.";
-    for(const c of urgentes) await avisar("Inscrição fechando: " + c.nome, `Fecha em ${c.prazo} · ${c.cidade}/ES`);
-    localStorage.setItem("corridas-es-avisos", "1");
+    for(const c of urgentes) await avisar("Inscrição fechando: " + c.nome, `Fecha em ${c.prazo} · ${localTxt(c)}`);
+    // já avisou hoje: recarregar a página no mesmo dia não repete
+    if(urgentes.length) gravarLS("corridas-es-avisos-dia", isoLocal());
+    gravarLS("corridas-es-avisos", "1");
   });
   document.getElementById("btn-copiar-favoritas").addEventListener("click", async () => {
     const out = document.getElementById("lembrete-resultado");
-    const favs = DADOS.corridas.filter(c => favoritas.has(chaveFav(c)));
+    const favs = favoritasFuturas();
     if(!favs.length){ out.textContent = "Marque favoritas com ★ primeiro."; return; }
     const texto = "🏃 Minhas corridas favoritas no Corre ES (https://corridas-es.vercel.app):\n" +
-      favs.map(c => `- ${c.nome} (${c.data_txt}, ${c.cidade})`).join("\n");
+      favs.map(c => `- ${c.nome} (${c.data_txt}${c.cidade ? ", " + c.cidade : ""})`).join("\n");
     try{ await navigator.clipboard.writeText(texto); out.textContent = "Lista copiada. É só colar no WhatsApp."; }
     catch(e){ out.textContent = texto; }
   });
-  if(localStorage.getItem("corridas-es-avisos") === "1" && "Notification" in window && Notification.permission === "granted"
-     && localStorage.getItem("corridas-es-avisos-dia") !== isoLocal()){
-    localStorage.setItem("corridas-es-avisos-dia", isoLocal());
-    for(const c of DADOS.corridas.filter(c => favoritas.has(chaveFav(c)) && fechandoEm7(c)))
-      avisar("Inscrição fechando: " + c.nome, `Fecha em ${c.prazo} · ${c.cidade}/ES`);
+  if(lerLS("corridas-es-avisos") === "1" && "Notification" in window && Notification.permission === "granted"
+     && lerLS("corridas-es-avisos-dia") !== isoLocal()){
+    // só marca o dia quando de fato avisou: favorita urgente marcada mais tarde ainda gera aviso
+    const urgentesFav = favoritasFuturas().filter(fechandoEm7);
+    if(urgentesFav.length){
+      gravarLS("corridas-es-avisos-dia", isoLocal());
+      for(const c of urgentesFav) avisar("Inscrição fechando: " + c.nome, `Fecha em ${c.prazo} · ${localTxt(c)}`);
+    }
   }
 
   // mexer na busca ou em qualquer filtro sai do modo "provas novas"
@@ -1026,7 +1119,9 @@ async function iniciar(){
   verificarNovidades();
   // link direto para uma prova: #p-nome-da-prova-data
   if(location.hash.startsWith("#p-")){
-    const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let id = location.hash.slice(1);
+    try{ id = decodeURIComponent(id); }catch(e){}  // "%" solto no endereço não quebra a página
+    const alvo = document.getElementById(id);
     if(alvo){ alvo.classList.add("destaque"); setTimeout(() => alvo.scrollIntoView({block: "center"}), 50); }
   }
 }
@@ -1060,8 +1155,8 @@ function verificarNovidades(){
   const atuais = DADOS.corridas.map(c =>
     ({nome: c.nome, data: c.data, valor: c.valor || "", prazo: c.prazo || ""}));
   let anteriores = null;
-  try{ anteriores = JSON.parse(localStorage.getItem(CHAVE) || "null"); }catch(e){}
-  const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(atuais));
+  try{ anteriores = JSON.parse(lerLS(CHAVE, "null")); }catch(e){}
+  const salvar = () => gravarLS(CHAVE, JSON.stringify(atuais));
   if(!anteriores){ salvar(); return; }  // primeira visita: só registra a base
   // Formato antigo: objeto {"nome|data": "nome|data|valor|prazo"}.
   if(!Array.isArray(anteriores)){
@@ -1073,14 +1168,25 @@ function verificarNovidades(){
   // Casa cada prova atual com a anterior de mesmo nome (preferindo a
   // mesma data, para etapas homônimas), para prova que muda de data
   // aparecer como "mudou", e não como prova nova.
+  // Duas passagens: primeiro os pares exatos (nome e data), depois só pelo
+  // nome, para uma etapa nova homônima não "roubar" o par da antiga.
   const restantes = [...anteriores];
+  const futuras = DADOS.corridas.filter(futura);
+  const par = new Map();
+  for(const c of futuras){
+    const i = restantes.findIndex(a => a.nome === c.nome && a.data === c.data);
+    if(i >= 0) par.set(c, restantes.splice(i, 1)[0]);
+  }
+  for(const c of futuras){
+    if(par.has(c)) continue;
+    const i = restantes.findIndex(a => a.nome === c.nome);
+    if(i >= 0) par.set(c, restantes.splice(i, 1)[0]);
+  }
   const novas = [], mudaram = [];
-  for(const c of DADOS.corridas){
-    let i = restantes.findIndex(a => a.nome === c.nome && a.data === c.data);
-    if(i < 0) i = restantes.findIndex(a => a.nome === c.nome);
-    if(i < 0){ novas.push(c); continue; }
-    const [ant] = restantes.splice(i, 1);
-    if(assinatura(ant) !== assinatura(c)) mudaram.push(c);
+  for(const c of futuras){
+    const ant = par.get(c);
+    if(!ant) novas.push(c);
+    else if(assinatura(ant) !== assinatura(c)) mudaram.push(c);
   }
   const total = novas.length + mudaram.length;
   if(!total){ salvar(); return; }
@@ -1088,10 +1194,11 @@ function verificarNovidades(){
   const item = (c, rotulo) =>
     `<div class="novidade-item"><span class="nome">${esc(c.nome)}</span>` +
     `<span class="quando">${rotulo} · ${esc(c.data_txt)}</span></div>`;
+  const restante = total - Math.min(novas.length, 8) - Math.min(mudaram.length, 8);
   document.getElementById("novidades-lista").innerHTML =
     novas.slice(0, 8).map(c => item(c, "nova")).join("") +
     mudaram.slice(0, 8).map(c => item(c, "mudou")).join("") +
-    (total > 16 ? `<div class="novidade-item"><span class="nome">…e mais ${total - 16}</span></div>` : "");
+    (restante > 0 ? `<div class="novidade-item"><span class="nome">…e mais ${restante}</span></div>` : "");
   document.getElementById("novidades-sub").textContent =
     `${novas.length} prova(s) nova(s) e ${mudaram.length} com mudança de data, valor ou prazo.`;
   document.getElementById("novidades").hidden = false;
