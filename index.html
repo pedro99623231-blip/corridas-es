@@ -182,7 +182,7 @@ details.cal > summary::-webkit-details-marker{display:none}
 .ferramenta label{display:block; font-size:14px; color:var(--tinta2); font-weight:600; margin:10px 0 4px}
 .ferramenta input,.ferramenta select{width:100%; min-height:44px; border-radius:var(--r-peq); border:1px solid var(--linha-forte);
   background:var(--papel); color:var(--tinta); padding:0 12px; font:16px var(--texto)}
-.ferramenta .resultado{white-space:pre-line; margin-top:12px; font-weight:600; font-variant-numeric:tabular-nums}
+.ferramenta .resultado{margin-top:12px; font-weight:600; font-variant-numeric:tabular-nums}
 .ferramenta p{color:var(--tinta2); font-size:14px; margin:8px 0 0}
 @media (max-width:560px){ .ferramentas{grid-template-columns:1fr} }
 @media (min-width:640px){ .fatos{grid-template-columns:repeat(4,1fr)} }
@@ -218,7 +218,7 @@ details.cal > summary::-webkit-details-marker{display:none}
   .filtros-titulo{display:block; font:700 18px/1.2 var(--display); color:var(--tinta); margin:18px 0 2px}
   .chips{flex-wrap:wrap; overflow:visible}
   .selects{grid-template-columns:1fr; gap:8px}
-  .ferramentas{grid-area:ferr; grid-template-columns:repeat(3,1fr); gap:16px; margin:40px 0 0}
+  .ferramentas{grid-area:ferr; grid-template-columns:repeat(2,1fr); gap:16px; margin:40px 0 0}
   footer{grid-area:rodape}
   footer p{max-width:90ch}
   .card .btn{min-height:40px; padding:0 14px; font-size:15px}
@@ -308,15 +308,6 @@ details.cal > summary::-webkit-details-marker{display:none}
   <main id="lista"><div class="vazio">Carregando corridas…</div></main>
 
   <section class="ferramentas">
-    <div class="ferramenta">
-      <h3>Calculadora de pace</h3>
-      <label for="pace-dist">Distância (km)</label>
-      <input id="pace-dist" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ex.: 10">
-      <label for="pace-tempo">Tempo alvo (h:mm:ss ou mm:ss)</label>
-      <input id="pace-tempo" type="text" inputmode="text" autocomplete="off" placeholder="Ex.: 50:00 ou 1:45:00">
-      <div class="resultado" id="pace-resultado"></div>
-      <p>Ritmo médio necessário e as parciais nas marcas de 1, 5, 10 e 21 km. Também aceita ponto ou espaço no lugar dos dois-pontos.</p>
-    </div>
     <div class="ferramenta">
       <h3>Plano até a prova</h3>
       <label for="plano-prova">Prova favorita</label>
@@ -955,35 +946,6 @@ function calcularPlano(){
     : "base: construa volume aos poucos, +10% por semana no máximo";
   out.textContent = `${nome}: faltam ${dias} dias (${semanas} semanas). ${freq} · ${fase}.`;
 }
-// segundos inteiros em "m:ss" ou "h:mm:ss"
-function formatarTempo(seg){
-  seg = Math.round(seg);
-  const h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), s = seg % 60;
-  const ss = String(s).padStart(2, "0");
-  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
-}
-function calcularPace(){
-  const dist = parseFloat(document.getElementById("pace-dist").value.replace(",", "."));
-  const tempoTxt = document.getElementById("pace-tempo").value.trim();
-  const out = document.getElementById("pace-resultado");
-  out.textContent = "";
-  if(!tempoTxt || !(dist > 0)) return;
-  // aceita 50:00, 1:45:00 e também 50.00 ou "50 00" (teclados sem dois-pontos)
-  const partes = tempoTxt.split(/[:.,\s]+/).filter(Boolean);
-  const nums = partes.map(Number);
-  const valido = (partes.length === 2 || partes.length === 3) && partes.every(x => /^\d+$/.test(x))
-    && nums.slice(1).every(n => n < 60);
-  if(!valido){ out.textContent = "Use mm:ss ou h:mm:ss, ex.: 50:00 ou 1:45:00."; return; }
-  const seg = partes.length === 3 ? nums[0]*3600 + nums[1]*60 + nums[2] : nums[0]*60 + nums[1];
-  if(seg <= 0){ out.textContent = "Informe um tempo maior que zero."; return; }
-  const pace = seg / dist;
-  const kmh = (3600 / pace).toFixed(1).replace(".", ",");
-  const marcas = [1, 5, 10, 21.0975].filter(m => m < dist);
-  const parciais = marcas.map(m => `${m === 21.0975 ? "21,1" : m} km em ${formatarTempo(pace * m)}`);
-  out.textContent = `Pace: ${formatarTempo(pace)}/km · ${kmh} km/h` +
-    (parciais.length ? `\nParciais: ${parciais.join(" · ")}` : "");
-}
-
 async function iniciar(){
   try{
     const r = await fetch("corridas.json", {cache:"no-cache"});
@@ -1068,8 +1030,6 @@ async function iniciar(){
     e.currentTarget.setAttribute("aria-expanded", aberto);
     e.currentTarget.textContent = aberto ? "Fechar" : "Filtros";
   });
-  document.getElementById("pace-dist").addEventListener("input", calcularPace);
-  document.getElementById("pace-tempo").addEventListener("input", calcularPace);
   document.getElementById("plano-prova").addEventListener("change", calcularPlano);
   document.getElementById("plano-nivel").addEventListener("change", calcularPlano);
   atualizarContadores();

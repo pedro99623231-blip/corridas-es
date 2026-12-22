@@ -1,4 +1,4 @@
-const CACHE = "corridas-es-v27";
+const CACHE = "corridas-es-v28";
 const BASE = [".", "index.html", "corridas.json", "manifest.webmanifest", "icon-192.png?v=3", "icon-512.png?v=3",
   "icon-maskable-192.png", "icon-maskable-512.png", "logo.svg"];
 
