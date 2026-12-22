@@ -95,14 +95,14 @@
     "7 km"
    ],
    "valor": "R$ 97,00",
-   "prazo": "",
-   "prazo_iso": null,
+   "prazo": "31/12/2026",
+   "prazo_iso": "2026-12-31",
    "link": "https://www.e-inscricao.com/primevixprodues-/10corridadereismagos",
    "tipo": "Rua",
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "4º Treinão Correr Pela Saúde",
