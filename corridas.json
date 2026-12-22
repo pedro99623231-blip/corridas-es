@@ -1283,6 +1283,27 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Corrida Mochuara",
+   "data": "2027-06-20",
+   "data_txt": "20/06",
+   "ano": 2027,
+   "mes": 6,
+   "cidade": "Cariacica",
+   "hora": "",
+   "distancias": [
+    "5 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": true,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "5ª Corrida da Saúde",
    "data": "2027-06-27",
    "data_txt": "27/06",
@@ -2149,6 +2170,28 @@
    "link": "",
    "tipo": "Rua",
    "confirmar": true,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Meia Maratona dos Reis Magos",
+   "data": "2027-10-17",
+   "data_txt": "17/10",
+   "ano": 2027,
+   "mes": 10,
+   "cidade": "Serra",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "21 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
    "prevista": true,
    "esgotada": false,
    "aberta_sem_prazo": false
