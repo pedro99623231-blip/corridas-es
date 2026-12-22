@@ -144,7 +144,7 @@
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "ATP 10 Anos – Desafio Híbrido",
@@ -272,7 +272,7 @@
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "4ª Corrida Preço Baixo",
@@ -293,7 +293,7 @@
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "Corrida São Sebastião",
@@ -359,7 +359,7 @@
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "12ª Corrida de Marataízes e Corridinha de Marataízes",
@@ -722,7 +722,7 @@
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "Maratona de Revezamento",
@@ -1021,7 +1021,7 @@
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "TRI-VERSÃO",
@@ -1733,7 +1733,7 @@
    "confirmar": false,
    "prevista": false,
    "esgotada": false,
-   "aberta_sem_prazo": true
+   "aberta_sem_prazo": false
   },
   {
    "nome": "Corrida Betel",
