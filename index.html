@@ -176,7 +176,7 @@ details.cal > summary::-webkit-details-marker{display:none}
 #btn-mapa[aria-expanded="true"]{border-color:var(--azul); color:var(--azul)}
 
 /* ferramentas */
-.ferramentas{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:24px 0 0}
+.ferramentas{display:grid; grid-template-columns:minmax(0,640px); gap:12px; margin:24px 0 0}
 .ferramenta{background:var(--nevoa); border:1px solid var(--linha); border-radius:var(--r); padding:16px}
 .ferramenta h3{margin:0 0 6px; font:700 21px/1.2 var(--display)}
 .ferramenta label{display:block; font-size:14px; color:var(--tinta2); font-weight:600; margin:10px 0 4px}
@@ -218,7 +218,7 @@ details.cal > summary::-webkit-details-marker{display:none}
   .filtros-titulo{display:block; font:700 18px/1.2 var(--display); color:var(--tinta); margin:18px 0 2px}
   .chips{flex-wrap:wrap; overflow:visible}
   .selects{grid-template-columns:1fr; gap:8px}
-  .ferramentas{grid-area:ferr; grid-template-columns:repeat(2,1fr); gap:16px; margin:40px 0 0}
+  .ferramentas{grid-area:ferr; grid-template-columns:minmax(0,640px); gap:16px; margin:40px 0 0}
   footer{grid-area:rodape}
   footer p{max-width:90ch}
   .card .btn{min-height:40px; padding:0 14px; font-size:15px}
@@ -308,19 +308,6 @@ details.cal > summary::-webkit-details-marker{display:none}
   <main id="lista"><div class="vazio">Carregando corridas…</div></main>
 
   <section class="ferramentas">
-    <div class="ferramenta">
-      <h3>Plano até a prova</h3>
-      <label for="plano-prova">Prova favorita</label>
-      <select id="plano-prova"><option value="">Marque uma favorita com ★</option></select>
-      <label for="plano-nivel">Seu nível</label>
-      <select id="plano-nivel">
-        <option value="iniciante">Iniciante (3x por semana)</option>
-        <option value="intermediario">Intermediário (4x por semana)</option>
-        <option value="avancado">Avançado (5x por semana)</option>
-      </select>
-      <div class="resultado" id="plano-resultado"></div>
-      <p>Semanas restantes e volume sugerido até a largada. Ajuste com seu treinador ou relógio.</p>
-    </div>
     <div class="ferramenta">
       <h3>Lembretes das favoritas</h3>
       <p>Ative para o app avisar neste celular, ao ser aberto, quando uma favorita estiver a 7 dias ou menos de fechar inscrição. Você também pode copiar sua lista para mandar no WhatsApp.</p>
@@ -628,7 +615,7 @@ function render(){
   lista.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.fav;
     favoritas.has(k) ? favoritas.delete(k) : favoritas.add(k);
-    salvarFavoritas(); atualizarContadores(); montarPlano(); render();
+    salvarFavoritas(); atualizarContadores(); render();
   }));
   lista.querySelectorAll("[data-compartilhar]").forEach(b => b.addEventListener("click", async () => {
     const c = porSlug[b.dataset.compartilhar]; if(!c) return;
@@ -920,32 +907,6 @@ function atualizarContadores(){
   if(op) op.textContent = `★ Só minhas favoritas (${favoritasFuturas().length})`;
 }
 
-function montarPlano(){
-  const sel = document.getElementById("plano-prova");
-  if(!DADOS || !sel) return;
-  const favs = favoritasFuturas();
-  sel.innerHTML = favs.length
-    ? favs.map(c => `<option value="${esc(slug(c))}">${esc(c.nome)} · ${esc(c.data_txt)}</option>`).join("")
-    : '<option value="">Marque uma favorita com ★</option>';
-  calcularPlano();
-}
-function calcularPlano(){
-  const sel = document.getElementById("plano-prova");
-  const out = document.getElementById("plano-resultado");
-  if(!sel || !sel.value){ out.textContent = ""; return; }
-  const c = porSlug[sel.value];
-  if(!c){ out.textContent = ""; return; }
-  const nome = c.nome, dias = diasAte(c.data);
-  const nivel = document.getElementById("plano-nivel").value;
-  const freq = {iniciante: "3 treinos/semana", intermediario: "4 treinos/semana", avancado: "5 treinos/semana"}[nivel];
-  if(dias === null || dias < 0){ out.textContent = "Essa prova já passou."; return; }
-  const semanas = Math.floor(dias / 7);
-  const fase = semanas <= 1 ? "semana da prova: só rodagem leve e descanso"
-    : semanas <= 3 ? "reta final: reduza o volume (taper)"
-    : semanas <= 8 ? "fase específica: treinos no ritmo da prova"
-    : "base: construa volume aos poucos, +10% por semana no máximo";
-  out.textContent = `${nome}: faltam ${dias} dias (${semanas} semanas). ${freq} · ${fase}.`;
-}
 async function iniciar(){
   try{
     const r = await fetch("corridas.json", {cache:"no-cache"});
@@ -1030,10 +991,7 @@ async function iniciar(){
     e.currentTarget.setAttribute("aria-expanded", aberto);
     e.currentTarget.textContent = aberto ? "Fechar" : "Filtros";
   });
-  document.getElementById("plano-prova").addEventListener("change", calcularPlano);
-  document.getElementById("plano-nivel").addEventListener("change", calcularPlano);
   atualizarContadores();
-  montarPlano();
 
   document.getElementById("btn-notificacoes").addEventListener("click", async () => {
     const out = document.getElementById("lembrete-resultado");
