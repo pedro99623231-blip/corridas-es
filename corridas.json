@@ -76,9 +76,9 @@
    "valor": "R$ 10,00",
    "prazo": "05/01/2027",
    "prazo_iso": "2027-01-05",
-   "link": "https://danisevoucorrer.com.br/events/corridinha-kids-rock-running-obstacle-race-guarapari-es/",
+   "link": "https://www.ticketsports.com.br/e/corridinha-kids-rock-running-obstacle-race-2027-89034",
    "tipo": "Obstáculos",
-   "confirmar": true,
+   "confirmar": false,
    "prevista": false,
    "esgotada": false,
    "aberta_sem_prazo": false
@@ -1163,7 +1163,7 @@
    "ano": 2027,
    "mes": 5,
    "cidade": "Vitória",
-   "hora": "",
+   "hora": "6h30",
    "distancias": [
     "3 km",
     "6 km",
@@ -1172,9 +1172,9 @@
    "valor": "R$ 90,00",
    "prazo": "05/05/2027",
    "prazo_iso": "2027-05-05",
-   "link": "",
+   "link": "https://www.ticketsports.com.br/e/corrida-maconica-cidade-de-vitoria-2027-88646",
    "tipo": "Rua",
-   "confirmar": true,
+   "confirmar": false,
    "prevista": false,
    "esgotada": false,
    "aberta_sem_prazo": false
