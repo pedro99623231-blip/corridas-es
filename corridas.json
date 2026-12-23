@@ -2478,6 +2478,28 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Corrida Tribuna Ruas da Cidade",
+   "data": "2027-11-21",
+   "data_txt": "21/11",
+   "ano": 2027,
+   "mes": 11,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": true,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "Circuito do Bem",
    "data": "2027-11-28",
    "data_txt": "28/11",
