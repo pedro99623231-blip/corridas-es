@@ -1899,6 +1899,28 @@
    "aberta_sem_prazo": false
   },
   {
+   "nome": "Corrida do Coração HECI",
+   "data": "2027-09-12",
+   "data_txt": "12/09",
+   "ano": 2027,
+   "mes": 9,
+   "cidade": "Cachoeiro de Itapemirim",
+   "hora": "",
+   "distancias": [
+    "1 km",
+    "6 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": true,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
    "nome": "Ita Night Run",
    "data": "2027-09-18",
    "data_txt": "18/09",
