@@ -1,5 +1,5 @@
 {
- "atualizado": "23/12/2026",
+ "atualizado": "24/12/2026",
  "corridas": [
   {
    "nome": "Sunset Run",
@@ -2643,6 +2643,47 @@
     "10 km"
    ],
    "valor": "Gratuito (confirmar)",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida e Caminhada Natal de Encantos",
+   "data": "2027-12-18",
+   "data_txt": "18/12",
+   "ano": 2027,
+   "mes": 12,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": true,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Circuito das Estações – Vitória – Verão",
+   "data": "2027-12-19",
+   "data_txt": "19/12",
+   "ano": 2027,
+   "mes": 12,
+   "cidade": "Vitória",
+   "hora": "",
+   "distancias": [
+    "5 km",
+    "10 km"
+   ],
+   "valor": "",
    "prazo": "",
    "prazo_iso": null,
    "link": "",
