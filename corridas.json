@@ -218,16 +218,16 @@
    "ano": 2027,
    "mes": 1,
    "cidade": "Guarapari",
-   "hora": "",
+   "hora": "9h",
    "distancias": [
     "8 km"
    ],
    "valor": "R$ 50,00",
    "prazo": "05/01/2027",
    "prazo_iso": "2027-01-05",
-   "link": "",
+   "link": "https://www.ticketsports.com.br/e/corrida-rock-running-obstacle-race-2027-89032",
    "tipo": "Obstáculos",
-   "confirmar": true,
+   "confirmar": false,
    "prevista": false,
    "esgotada": true,
    "aberta_sem_prazo": false
