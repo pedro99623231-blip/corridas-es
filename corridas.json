@@ -1,5 +1,5 @@
 {
- "atualizado": "24/12/2026",
+ "atualizado": "25/12/2026",
  "corridas": [
   {
    "nome": "Sunset Run",
@@ -2145,6 +2145,27 @@
     "2,5 km",
     "5 km",
     "10 km"
+   ],
+   "valor": "",
+   "prazo": "",
+   "prazo_iso": null,
+   "link": "",
+   "tipo": "Rua",
+   "confirmar": false,
+   "prevista": true,
+   "esgotada": false,
+   "aberta_sem_prazo": false
+  },
+  {
+   "nome": "Corrida 7K do Coração – Linhares",
+   "data": "2027-10-10",
+   "data_txt": "10/10",
+   "ano": 2027,
+   "mes": 10,
+   "cidade": "Linhares",
+   "hora": "",
+   "distancias": [
+    "7 km"
    ],
    "valor": "",
    "prazo": "",
